@@ -13,7 +13,8 @@ import soulfind.defines : blue, bold, login_timeout, max_interest_length,
                           user_check_interval, UserStats, VERSION,
                           wish_interval, wish_interval_privileged;
 import soulfind.pwhash : cancel_password_task, create_salt,
-                         hash_password_async, verify_password_async;
+                         hash_password_async, HashResult,
+                         verify_password_async;
 import soulfind.server.conns : UserConnection;
 import soulfind.server.log : Log;
 import soulfind.server.messages;
@@ -351,10 +352,10 @@ final class User
         send_message!(Log.redacted)(response_msg);
     }
 
-    private void password_hashed(string password, string hash)
+    private void password_hashed(HashResult result)
     {
         if (authenticated) {
-            change_password(password, hash);
+            change_password(result.password, result.hash);
             return;
         }
 
@@ -363,25 +364,26 @@ final class User
             return;
         }
 
-        if (!server.db.add_user(username, hash)) {
+        if (!server.db.add_user(username, result.hash)) {
             // User was added externally while registering, reauthenticate
             const stored_hash = server.db.user_password_hash(username);
-            verify_password_async(stored_hash, password, &password_verified);
+            verify_password_async(
+                stored_hash, result.password, &password_verified
+            );
             return;
         }
 
-        finish_login(password);
+        finish_login(result.password);
     }
 
-    private void password_upgraded(string, string hash)
+    private void password_upgraded(HashResult result)
     {
-        server.db.update_user_password(username, hash);
+        server.db.update_user_password(username, result.hash);
     }
 
-    private void password_verified(string password, bool matches,
-                                   uint iterations)
+    private void password_verified(HashResult result)
     {
-        if (!matches) {
+        if (!result.matches) {
             if (server.db.server_private_mode)
                 reject_login(LoginRejectionReason.SVRPRIVATE);
             else
@@ -389,12 +391,12 @@ final class User
             return;
         }
 
-        finish_login(password);
+        finish_login(result.password);
 
         // Upgrade password strength
-        if (iterations < pbkdf2_iterations) {
+        if (result.iterations < pbkdf2_iterations) {
             const is_upgrade = true;
-            hash_password(password, is_upgrade);
+            hash_password(result.password, is_upgrade);
         }
     }
 
