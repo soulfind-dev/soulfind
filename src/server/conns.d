@@ -82,6 +82,9 @@ final class UserConnections
                     continue;
                 }
 
+                if (ready_fd.fd !in sock_users)
+                    continue;
+
                 auto user = sock_users[ready_fd.fd];
                 user.refresh_state(current_time);
                 user.handle_io_events(recv_ready, send_ready);
