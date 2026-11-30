@@ -582,12 +582,8 @@ final class Setup
             "\n\troom tickers: "
         );
 
-        if (tickers.length > 0) {
-            foreach (ticker ; tickers)
-                output ~= text(
-                    "\n\t   [", ticker.room_name, "] ", ticker.content
-                );
-        }
+        foreach (ticker ; tickers)
+            output ~= text("\n\t   [", ticker.room_name, "] ", ticker.content);
 
         writeln(output[]);
         registered_users();

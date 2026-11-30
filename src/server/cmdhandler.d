@@ -627,12 +627,10 @@ final class CommandHandler
             "\n    public tickers: ",
         );
 
-        if (tickers.length > 0) {
-            foreach (ticker ; tickers)
-                output ~= text(
-                    "\n        [", ticker.room_name, "] ", ticker.content
-                );
-        }
+        foreach (ticker ; tickers)
+            output ~= text(
+                "\n        [", ticker.room_name, "] ", ticker.content
+            );
 
         return output[];
     }
