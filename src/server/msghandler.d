@@ -735,7 +735,7 @@ final class MessageHandler
                 break;
 
             enum connected_only = true;
-            foreach (ref to_username ; msg.usernames)
+            foreach (ref to_username; msg.usernames)
                 server.send_pm(
                     user.username, to_username, msg.message, connected_only
                 );

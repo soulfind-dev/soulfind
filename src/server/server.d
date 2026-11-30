@@ -98,7 +98,7 @@ final class Server
         if (search_term.length > max_search_term_length)
             return;
 
-        if (is_user_unsearchable(to_username))
+        if (to_username in unsearchable_users)
             return;
 
         auto user = get_user(to_username);
@@ -140,7 +140,7 @@ final class Server
             return;
 
         // Batch outgoing messages to reduce bandwidth overhead of TCP packets
-        foreach (ref search ; queued_searches) {
+        foreach (ref search; queued_searches) {
             if (search.to_user !is null) {
                 search.to_user.send_message(search.msg);
                 continue;
@@ -165,11 +165,6 @@ final class Server
         user.send_message(msg);
     }
 
-    bool is_user_unsearchable(string username)
-    {
-        return username in unsearchable_users ? true : false;
-    }
-
     void refresh_search_filters()
     {
         string[] new_filters;  // Satisfy the linter
@@ -186,7 +181,7 @@ final class Server
     {
         // Not using clear(), since it's @system in older D versions
         unsearchable_users = null;
-        foreach (ref username ; db.usernames("unsearchable"))
+        foreach (ref username; db.usernames("unsearchable"))
             unsearchable_users[username] = true;
     }
 
@@ -200,7 +195,7 @@ final class Server
             if (message.length > max_chat_message_length)
                 return;
 
-            foreach (ref c ; message) if (c == '\n' || c == '\r')
+            foreach (ref c; message) if (c == '\n' || c == '\r')
                 return;
         }
 
@@ -235,7 +230,7 @@ final class Server
     PM[] get_queued_pms(string from_username)
     {
         Appender!(PM[]) user_pms;
-        foreach (ref pm ; pms)
+        foreach (ref pm; pms)
             if (pm.from_username == from_username) user_pms ~= pm;
         user_pms[].sort();
         return user_pms[];
@@ -244,9 +239,9 @@ final class Server
     void deliver_queued_pms(string to_username)
     {
         Appender!(PM[]) user_pms;
-        foreach (ref pm ; pms)
+        foreach (ref pm; pms)
             if (pm.to_username == to_username) user_pms ~= pm;
-        foreach (ref pm ; user_pms[].sort()) deliver_pm(pm.id);
+        foreach (ref pm; user_pms[].sort()) deliver_pm(pm.id);
     }
 
     private void deliver_pm(uint id, bool new_message = false)
@@ -268,13 +263,13 @@ final class Server
 
     void del_user_pms(string username, bool include_received = false)
     {
-        Appender!(PM[]) pms_to_remove;
-        foreach (ref pm ; pms) {
+        Appender!(uint[]) ids_to_remove;
+        foreach (ref pm; pms) {
             if (pm.from_username == username
                     || (include_received && pm.to_username == username))
-                pms_to_remove ~= pm;
+                ids_to_remove ~= pm.id;
         }
-        foreach (ref pm ; pms_to_remove) pms.remove(pm.id);
+        foreach (ref id; ids_to_remove) pms.remove(id);
     }
 
 
@@ -283,9 +278,9 @@ final class Server
     LimitedRecommendations global_recommendations()
     {
         int[string] recommendations;
-        foreach (user ; users) {
-            foreach (ref item ; user.liked_item_names) recommendations[item]++;
-            foreach (ref item ; user.hated_item_names) recommendations[item]--;
+        foreach (ref user; users) {
+            foreach (ref item; user.liked_item_names) recommendations[item]++;
+            foreach (ref item; user.hated_item_names) recommendations[item]--;
         }
         return LimitedRecommendations(
             filter_recommendations(
@@ -307,16 +302,16 @@ final class Server
         auto liked_item_names = user.liked_item_names;
         auto hated_item_names = user.hated_item_names;
 
-        foreach (ref other_user ; users) {
+        foreach (ref other_user; users) {
             if (other_user.username == username)
                 continue;
 
             int rating;
-            foreach (ref item ; liked_item_names) {
+            foreach (ref item; liked_item_names) {
                 if (other_user.likes(item)) rating++;
                 if (other_user.hates(item)) rating--;
             }
-            foreach (ref item ; hated_item_names) {
+            foreach (ref item; hated_item_names) {
                 if (other_user.hates(item)) rating++;
                 if (other_user.likes(item)) rating--;
             }
@@ -324,11 +319,11 @@ final class Server
             if (rating == 0)
                 continue;
 
-            foreach (ref item ; other_user.liked_item_names)
+            foreach (ref item; other_user.liked_item_names)
                 if (!user.likes(item) && !user.hates(item))
                     recommendations[item] += rating;
 
-            foreach (ref item ; other_user.hated_item_names)
+            foreach (ref item; other_user.hated_item_names)
                 if (!user.likes(item) && !user.hates(item))
                     recommendations[item] -= rating;
         }
@@ -345,7 +340,7 @@ final class Server
     Recommendation[] item_recommendations(string item)
     {
         int[string] recommendations;
-        foreach (ref user ; users) {
+        foreach (ref user; users) {
             int rating;
             if (user.likes(item)) rating++;
             if (user.hates(item)) rating--;
@@ -353,11 +348,11 @@ final class Server
             if (rating == 0)
                 continue;
 
-            foreach (ref recommendation ; user.liked_item_names)
+            foreach (ref recommendation; user.liked_item_names)
                 if (recommendation != item)
                     recommendations[recommendation] += rating;
 
-            foreach (ref recommendation ; user.hated_item_names)
+            foreach (ref recommendation; user.hated_item_names)
                 if (recommendation != item)
                     recommendations[recommendation] -= rating;
         }
@@ -374,16 +369,16 @@ final class Server
         auto liked_item_names = user.liked_item_names;
         auto hated_item_names = user.hated_item_names;
 
-        foreach (ref other_user ; users) {
+        foreach (ref other_user; users) {
             if (other_user.username == username)
                 continue;
 
             int rating;
-            foreach (ref item ; liked_item_names) {
+            foreach (ref item; liked_item_names) {
                 if (other_user.likes(item)) rating++;
                 if (other_user.hates(item)) rating--;
             }
-            foreach (ref item ; hated_item_names) {
+            foreach (ref item; hated_item_names) {
                 if (other_user.hates(item)) rating++;
                 if (other_user.likes(item)) rating--;
             }
@@ -398,7 +393,7 @@ final class Server
     string[] item_similar_users(string item)
     {
         Appender!(string[]) usernames;
-        foreach (ref user ; users) {
+        foreach (ref user; users) {
             if (user.likes(item)) usernames ~= user.username;
         }
         return usernames[];
@@ -408,7 +403,7 @@ final class Server
         int[string] recommendations, size_t max_length, bool ascending = false)
     {
         Appender!(Recommendation[]) filtered_recommendations;
-        foreach (ref item, ref rating ; recommendations)
+        foreach (ref item, ref rating; recommendations)
             if (rating != 0)
                 filtered_recommendations ~= Recommendation(item, rating);
 
@@ -463,7 +458,7 @@ final class Server
                 if (room_user !is null)
                     room_user.room_membership_revoked(room_name);
             }
-            foreach (ref room_username ; members) send_user_msg(room_username);
+            foreach (ref room_username; members) send_user_msg(room_username);
             if (owner !is null) send_user_msg(owner);
         }
 
@@ -481,7 +476,7 @@ final class Server
 
         // Send ticker removal messages in joined rooms
         enum permanent = false;
-        foreach (ref room ; rooms)
+        foreach (ref room; rooms)
             if (type == RoomType.any || room.type == type)
                 room.del_ticker(username, permanent);
     }
@@ -559,7 +554,7 @@ final class Server
             room_user.send_message(msg);
         }
         const members = db.room_members!(RoomMemberType.any)(room_name);
-        foreach (ref room_username ; members) send_user_msg(room_username);
+        foreach (ref room_username; members) send_user_msg(room_username);
         send_user_msg(owner);
 
         target_user.room_membership_granted(room_name);
@@ -607,7 +602,7 @@ final class Server
             room_user.send_message(msg);
         }
         const members = db.room_members!(RoomMemberType.any)(room_name);
-        foreach (ref room_username ; members) send_user_msg(room_username);
+        foreach (ref room_username; members) send_user_msg(room_username);
         send_user_msg(owner);
 
         send_pm(
@@ -664,7 +659,7 @@ final class Server
             room_user.send_message(msg);
         }
         const members = db.room_members!(RoomMemberType.any)(room_name);
-        foreach (ref room_username ; members) send_user_msg(room_username);
+        foreach (ref room_username; members) send_user_msg(room_username);
         send_user_msg(owner);
 
         target_user.room_operatorship_granted(room_name);
@@ -695,7 +690,7 @@ final class Server
             room_user.send_message(msg);
         }
         const members = db.room_members!(RoomMemberType.any)(room_name);
-        foreach (ref room_username ; members) send_user_msg(room_username);
+        foreach (ref room_username; members) send_user_msg(room_username);
         send_user_msg(owner);
 
         send_pm(
@@ -747,7 +742,7 @@ final class Server
         RoomStats[] public_room_stats()
         {
             Appender!(RoomStats[]) stats;
-            foreach (ref room_name ; db.public_rooms) {
+            foreach (ref room_name; db.public_rooms) {
                 auto room = get_room(room_name);
 
                 if (room !is null)
@@ -766,7 +761,7 @@ final class Server
 
             Room room;  // Satisfy linter
             Appender!(RoomStats[]) stats;
-            foreach (ref room_name ; stored_rooms) {
+            foreach (ref room_name; stored_rooms) {
                 uint num_users;
                 room = get_room(room_name);
 
@@ -799,8 +794,8 @@ final class Server
             );
             user.send_message(users_msg);
         }
-        foreach (ref room ; owned_rooms)  send_users_msg(room.name);
-        foreach (ref room ; member_rooms) send_users_msg(room.name);
+        foreach (ref room; owned_rooms)  send_users_msg(room.name);
+        foreach (ref room; member_rooms) send_users_msg(room.name);
 
         void send_operators_msg(string room_name) {
             scope operators_msg = new SRoomOperators(
@@ -809,8 +804,8 @@ final class Server
             );
             user.send_message(operators_msg);
         }
-        foreach (ref room ; owned_rooms)  send_operators_msg(room.name);
-        foreach (ref room ; member_rooms) send_operators_msg(room.name);
+        foreach (ref room; owned_rooms)  send_operators_msg(room.name);
+        foreach (ref room; member_rooms) send_operators_msg(room.name);
     }
 
     void send_to_joined_rooms(string sender_username, scope SMessage msg)
@@ -819,7 +814,7 @@ final class Server
             "[Msg] Transmit=> ", blue, msg.name, norm, " (code ", msg.code,
             ") to user ", blue, sender_username, norm, "'s joined rooms..."
         );
-        foreach (ref user ; users)
+        foreach (ref user; users)
             if (user.joined_same_room(sender_username))
                 user.send_message!(Logging.disabled)(msg);
     }
@@ -834,7 +829,7 @@ final class Server
 
     void del_user(string username)
     {
-        if (username in users) users.remove(username);
+        users.remove(username);
     }
 
     User get_user(string username)
@@ -861,7 +856,7 @@ final class Server
             "[Msg] Transmit=> ", blue, msg.name, norm, " (code ", msg.code,
             ") to all users..."
         );
-        foreach (ref user ; users)
+        foreach (ref user; users)
             if (user.username !in excluded_users)
                 user.send_message!(Logging.disabled)(msg);
     }
@@ -872,7 +867,7 @@ final class Server
             "[Msg] Transmit=> ", blue, msg.name, norm, " (code ", msg.code,
             ") to users watching user ", blue, sender_username, norm, "..."
         );
-        foreach (ref user ; users)
+        foreach (ref user; users)
             if (user.is_watching(sender_username)
                     || user.joined_same_room(sender_username))
                 user.send_message!(Logging.disabled)(msg);

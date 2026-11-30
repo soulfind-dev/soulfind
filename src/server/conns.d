@@ -73,7 +73,7 @@ final class UserConnections
             const current_time = MonoTime.currTime;
 
             // Process ready sockets
-            foreach (ready_fd ; selector.select()) {
+            foreach (ref ready_fd; selector.select()) {
                 const recv_ready = (ready_fd.events & SelectEvent.read) != 0;
                 const send_ready = (ready_fd.events & SelectEvent.write) != 0;
 
@@ -93,10 +93,10 @@ final class UserConnections
             // Check expired login attempts and unsearchable users
             if ((current_time - last_user_check) >= user_check_interval) {
                 Appender!(User[]) expired_users;
-                foreach (ref user ; sock_users)
+                foreach (ref user; sock_users)
                     if (user.login_timed_out(current_time))
                         expired_users ~= user;
-                foreach (ref user ; expired_users) user.disconnect();
+                foreach (ref user; expired_users) user.disconnect();
 
                 server.refresh_search_filters();
                 server.refresh_unsearchable_users();
@@ -111,7 +111,7 @@ final class UserConnections
         }
 
         // Clean up connections
-        foreach (ref user ; sock_users.dup)
+        foreach (ref user; sock_users.dup)
             user.disconnect();
 
         return true;
