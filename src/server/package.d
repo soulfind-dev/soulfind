@@ -7,9 +7,9 @@ module soulfind.server;
 @safe:
 
 import soulfind.cli : CommandOption, parse_args, print_help, print_version;
-import soulfind.defines : bold, default_db_filename, exit_message, log_conn,
-                          log_db, log_msg_codes, log_msg_in, log_msg_out,
-                          log_msg_rx, log_msg_tx, norm;
+import soulfind.defines : default_db_filename, exit_message, log_conn, log_db,
+                          log_msg_codes, log_msg_in, log_msg_out, log_msg_rx,
+                          log_msg_tx;
 import soulfind.server.server : Server;
 import std.conv : text, to;
 import std.stdio : writeln;
@@ -64,7 +64,7 @@ private void enable_log_category(string category)
 
 private void enable_log_categories(string[] log_categories)
 {
-    foreach (category ; log_categories)
+    foreach (category; log_categories)
         enable_log_category(category);
 
     if (log_msg_codes.length > 0 && !log_msg_in && !log_msg_out)
@@ -89,23 +89,26 @@ int run(string[] args)
         CommandOption(
             "d", "database", text(
                 "Database path (default: ", default_db_filename, ")."
-            ), "path", null,
-            (values) { db_filename = values[0]; }
+            ),
+            (values) { db_filename = values[0]; },
+            "path"
         ),
         CommandOption(
-            "p", "port", "Listening port.", "port", null,
-            (values) { port = values[0].to!ushort; }
+            "p", "port", "Listening port.",
+            (values) { port = values[0].to!ushort; },
+            "port"
         ),
         CommandOption(
-            "l", "log", "Additional logging.", "categories", ["conn", "db"],
-            (values) { enable_log_categories(values); }
+            "l", "log", "Additional logging.",
+            (values) { enable_log_categories(values); },
+            "categories", ["conn", "db", "msg"]
         ),
         CommandOption(
-            "v", "version", "Show version.", null, null,
+            "v", "version", "Show version.",
             (_) { show_version = true; }
         ),
         CommandOption(
-            "h", "help", "Show this help message.", null, null,
+            "h", "help", "Show this help message.",
             (_) { show_help = true; }
         )
     ];

@@ -133,7 +133,7 @@ final class CommandHandler
                 "admin", Clock.currTime.toUnixTime
             );
             output ~= text(names.length, " admins.");
-            foreach (ref name ; names) {
+            foreach (ref name; names) {
                 const status = (
                     server.get_user(name) !is null
                 ) ? "online" : "offline";
@@ -156,7 +156,7 @@ final class CommandHandler
             Appender!string output;
             const names = server.db.public_rooms;
             output ~= text(names.length, " public rooms.");
-            foreach (ref name ; names) {
+            foreach (ref name; names) {
                 ulong num_users;
                 room = server.get_room(name);
                 if (room !is null) num_users = room.num_users;
@@ -347,11 +347,11 @@ final class CommandHandler
                 }
             }
             Appender!(User[]) users_to_kick;
-            foreach (ref user ; server.connected_users)
+            foreach (ref user; server.connected_users)
                 if (user.username != admin_username)
                     users_to_kick ~= user;
 
-            foreach (ref user ; users_to_kick) {
+            foreach (ref user; users_to_kick) {
                 server.db.ban_user(user.username, duration);
                 user.disconnect();
             }
@@ -384,7 +384,7 @@ final class CommandHandler
                 break;
             }
             const msg = args[1 .. $].join(" ");
-            foreach (ref username ; server.db.usernames)
+            foreach (ref username; server.db.usernames)
                 respond(username, msg);
             break;
 
@@ -434,14 +434,14 @@ final class CommandHandler
         output ~= room_name;
         output ~= text("\nUsers (", usernames.length, "):");
 
-        foreach (ref username ; usernames) {
+        foreach (ref username; usernames) {
             output ~= "\n    ";
             output ~= username;
         }
 
         output ~= text("\nTickers (", tickers.length, "):");
 
-        foreach (ref ticker ; tickers) {
+        foreach (ref ticker; tickers) {
             output ~= text("\n    [", ticker.username, "] ");
             output ~= ticker.content;
         }
@@ -457,7 +457,7 @@ final class CommandHandler
             output ~= text(
                 server.num_connected_users, " connected users."
             );
-            foreach (ref user ; server.connected_users) {
+            foreach (ref user; server.connected_users) {
                 output ~= "\n    ";
                 output ~= user.username;
                 output ~= text(
@@ -471,7 +471,7 @@ final class CommandHandler
                 "privileges", Clock.currTime.toUnixTime
             );
             output ~= text(users.length, " privileged users.");
-            foreach (ref user ; users) {
+            foreach (ref user; users) {
                 const privileged_until = server.db.user_privileged_until(user);
                 output ~= "\n    ";
                 output ~= user;
@@ -486,7 +486,7 @@ final class CommandHandler
                 "banned", Clock.currTime.toUnixTime
             );
             output ~= text(users.length, " banned users.");
-            foreach (ref user ; users) {
+            foreach (ref user; users) {
                 output ~= "\n    ";
                 output ~= user;
 
@@ -503,7 +503,7 @@ final class CommandHandler
         case null:
             const usernames = server.db.usernames;
             output ~= text(usernames.length, " total users.");
-            foreach (ref username ; usernames) {
+            foreach (ref username; usernames) {
                 output ~= "\n    ";
                 output ~= username;
             }
@@ -525,11 +525,11 @@ final class CommandHandler
         ushort listening_port;
         ushort obfuscated_port;
         auto obfuscation_type = "none";
-        auto accept_room_invitations = "no";
+        auto room_invitations_enabled = "no";
+        auto joined_global_room = "no";
         size_t watched_users;
         string liked_items, hated_items;
         string joined_rooms;
-        auto joined_global_room = "no";
         auto admin = "no";
         auto banned = "no";
         auto privileged = "no";
@@ -537,7 +537,7 @@ final class CommandHandler
         auto supporter = "no";
         auto searchable = "yes";
         uint upload_speed;
-        uint shared_files, shared_folders;
+        uint num_files, num_folders;
         const tickers = server.db.user_tickers!(RoomType._public)(username);
 
         user = server.get_user(username);
@@ -547,12 +547,14 @@ final class CommandHandler
             ip_address = user.address.toAddrString;
             listening_port = user.address.port;
             obfuscated_port = user.obfuscated_port;
-            if (user.accept_room_invitations) accept_room_invitations = "yes";
             watched_users = user.num_watched_users;
             liked_items = user.liked_item_names.join(", ");
             hated_items = user.hated_item_names.join(", ");
             joined_rooms = user.joined_room_names!(RoomType._public)
                 .join(", ");
+
+            if (user.room_invitations_enabled)
+                room_invitations_enabled = "yes";
 
             if (server.is_global_room_joined(username))
                 joined_global_room = "yes";
@@ -560,8 +562,8 @@ final class CommandHandler
             privileged_until = user.privileged_until;
             if (user.supporter) supporter = "yes";
             upload_speed = user.upload_speed;
-            shared_files = user.shared_files;
-            shared_folders = user.shared_folders;
+            num_files = user.num_files;
+            num_folders = user.num_folders;
 
             if (user.obfuscation_type == ObfuscationType.rotated)
                 obfuscation_type = "rotated";
@@ -572,10 +574,10 @@ final class CommandHandler
         else {
             const user_stats = server.db.user_stats(username);
             privileged_until = server.db.user_privileged_until(username);
-            if (privileged_until > SysTime()) supporter = "yes";
+            if (privileged_until > SysTime.init) supporter = "yes";
             upload_speed = user_stats.upload_speed;
-            shared_files = user_stats.shared_files;
-            shared_folders = user_stats.shared_folders;
+            num_files = user_stats.num_files;
+            num_folders = user_stats.num_folders;
         }
 
         const admin_until = server.db.admin_until(username);
@@ -606,12 +608,12 @@ final class CommandHandler
             "\n    port: ", listening_port,
             "\n    obfuscated port: ", obfuscated_port,
             "\n    obfuscation type: ", obfuscation_type,
-            "\n    accepts room invitations: ", accept_room_invitations,
+            "\n    room invitations enabled: ", room_invitations_enabled,
+            "\n    joined global room: ", joined_global_room,
             "\n    watched users: ", watched_users,
             "\n    liked items: ", liked_items,
             "\n    hated items: ", hated_items,
             "\n    joined public rooms: ", joined_rooms,
-            "\n    joined global room: ", joined_global_room,
             "\n",
             "\nPresistent info:",
             "\n    admin: ", admin,
@@ -620,17 +622,15 @@ final class CommandHandler
             "\n    supporter: ", supporter,
             "\n    searchable: ", searchable,
             "\n    upload speed: ", upload_speed,
-            "\n    files: ", shared_files,
-            "\n    folders: ", shared_folders,
+            "\n    files: ", num_files,
+            "\n    folders: ", num_folders,
             "\n    public tickers: ",
         );
 
-        if (tickers.length > 0) {
-            foreach (ticker ; tickers)
-                output ~= text(
-                    "\n        [", ticker.room_name, "] ", ticker.content
-                );
-        }
+        foreach (ref ticker; tickers)
+            output ~= text(
+                "\n        [", ticker.room_name, "] ", ticker.content
+            );
 
         return output[];
     }
@@ -642,28 +642,28 @@ final class CommandHandler
         enum j_quot = "\", \"";
 
         auto user = server.get_user(username);
-        auto client_version = user.client_version.toString;
+        const client_version = user.client_version.toString;
         const status = (user.status == UserStatus.away) ? "away" : "online";
 
         const admin_until = server.db.admin_until(username);
-        auto admin = (admin_until > SysTime())
+        const admin = (admin_until > SysTime.init)
             ? text(quot, admin_until.toISOExtString, quot)
             : "null";
 
         const privileged_until = user.privileged_until;
-        auto privileged = (privileged_until > SysTime())
+        const privileged = (privileged_until > SysTime.init)
             ? text(quot, privileged_until.toISOExtString, quot)
             : "null";
 
-        const accept_invitations = (
-            user.accept_room_invitations ? "true" : "false"
+        const invite_enabled = (
+            user.room_invitations_enabled ? "true" : "false"
         );
         const joined_global_room = (
             server.is_global_room_joined(username) ? "true" : "false"
         );
         const supporter = user.supporter ? "true" : "false";
         const searchable = (
-            server.is_user_unsearchable(username) ? "false" : "true"
+            server.db.is_user_unsearchable(username) ? "false" : "true"
         );
 
         const liked_items = text(
@@ -701,7 +701,7 @@ final class CommandHandler
                 return output[];
 
             auto first = true;
-            foreach (ref room_name ; rooms) {
+            foreach (ref room_name; rooms) {
                 const owner = server.db.get_room_owner(room_name);
                 const members = text(
                     quot,
@@ -737,7 +737,7 @@ final class CommandHandler
                 return output[];
 
             auto first = true;
-            foreach (ticker ; tickers) {
+            foreach (ref ticker; tickers) {
                 const name = ticker.room_name;
                 const content = ticker.content;
 
@@ -761,7 +761,7 @@ final class CommandHandler
                 return output[];
 
             auto first = true;
-            foreach (pm ; pms) {
+            foreach (ref pm; pms) {
                 const id = pm.id;
                 const to_username = pm.to_username;
                 const timestamp = pm.time.toISOExtString;
@@ -792,7 +792,7 @@ final class CommandHandler
             "\n        \"port\": ", user.address.port, ",",
             "\n        \"obfuscated_port\": ", user.obfuscated_port, ",",
             "\n        \"obfuscation_type\": ", obfuscation_type, ",",
-            "\n        \"accept_room_invitations\": ", accept_invitations, ",",
+            "\n        \"room_invitations_enabled\": ", invite_enabled, ",",
             "\n        \"joined_global_room\": ", joined_global_room, ",",
             "\n        \"liked_items\": [", liked_items, "],",
             "\n        \"hated_items\": [", hated_items, "],",
@@ -804,8 +804,8 @@ final class CommandHandler
             "\n        \"privileged_until\": ", privileged, ",",
             "\n        \"supporter\": ", supporter, ",",
             "\n        \"searchable\": ", searchable, ",",
-            "\n        \"num_files\": ", user.shared_files, ",",
-            "\n        \"num_folders\": ", user.shared_folders, ",",
+            "\n        \"num_files\": ", user.num_files, ",",
+            "\n        \"num_folders\": ", user.num_folders, ",",
             "\n        \"upload_speed\": ", user.upload_speed, ",",
             "\n        \"private_rooms_owner\": {", rooms, "}",
             "\n        \"private_rooms_member\": {", rooms(false), "}",

@@ -6,7 +6,6 @@ module soulfind.cli;
 @safe:
 
 import soulfind.defines : VERSION;
-import std.algorithm.mutation : remove;
 import std.array : Appender;
 import std.compiler : name, version_major, version_minor;
 import std.stdio : writeln;
@@ -20,9 +19,9 @@ struct CommandOption {
     string                  s_parameter;
     string                  l_parameter;
     string                  description;
+    void delegate(string[]) callback;
     string                  choice_name;
     string[]                defaults;
-    void delegate(string[]) callback;
 }
 
 final class CommandException : Exception
@@ -36,7 +35,9 @@ void parse_args(string[] args, CommandOption[] options)
 {
     size_t i = 1;
     while (i < args.length) {
-        string arg = args[i];
+        const arg = args[i];
+        i++;
+
         string name;
         string[] values;
 
@@ -73,11 +74,11 @@ void parse_args(string[] args, CommandOption[] options)
             args[0] ~ ": Unknown option '" ~ arg ~ "'"
         );
 
-        while (args.length > i + 1
-               && !args[i + 1].startsWith(s_prefix)
-               && !args[i + 1].startsWith(l_prefix)) {
-            values ~= args[i + 1];
-            args = args.remove(i + 1);
+        while (i < args.length
+               && !args[i].startsWith(s_prefix)
+               && !args[i].startsWith(l_prefix)) {
+            values ~= args[i];
+            i++;
         }
         if (option.defaults.length == 0) {
             auto max_i = (option.choice_name is null ? 0 : 1);
@@ -94,8 +95,6 @@ void parse_args(string[] args, CommandOption[] options)
 
         try option.callback(values);
         catch (Exception e) throw new CommandException(name ~ ": " ~ e.msg);
-
-        args = args.remove(i);
     }
 }
 

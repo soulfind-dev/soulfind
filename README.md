@@ -79,11 +79,11 @@ Use a different path for the database file by providing a `-d` or `--database`
 argument:
 
 ```
-soulfind -d "path/to/database.db"
+soulfind -d path/to/database.db
 ```
 
 ```
-soulsetup -d "path/to/database.db"
+soulsetup -d path/to/database.db
 ```
 
 ### Backup File
@@ -93,12 +93,13 @@ or `--backup` argument. This is useful for automatic backups using e.g. a cron
 job, and is safe even while the database is in use.
 
 ```
-soulsetup -b "path/to/save/backup of soulfind database file.db"
+soulsetup -b path/to/save/backup.db
 ```
 
 ### Listening Port
 
-Enforce a specific listening port by providing a `-p` or `--port` argument:
+Always enforce a specific listening port by providing a `-p` or `--port`
+argument:
 
 ```
 soulfind -p 1234
@@ -106,7 +107,8 @@ soulfind -p 1234
 
 ### Logging
 
-Enable additional logging by providing a `-l` or `--log` flag:
+Enable additional logging by providing a `-l` or `--log` flag (this includes
+the `conn`, `db` and `msg` log categories by default):
 
 ```
 soulfind -l
@@ -116,8 +118,6 @@ soulfind -l
 soulsetup -l
 ```
 
-This includes the `conn` and `db` log categories by default.
-
 Specific log categories and message codes can also be logged. In the following
 example, the `conn`, `rx` and `t` log categories are enabled with filtering of
 only message codes `1`, `2` and `1003`, to customize the `soulfind` log output:
@@ -125,10 +125,6 @@ only message codes `1`, `2` and `1003`, to customize the `soulfind` log output:
 ```
 soulfind -l conn rx t 1 2 1003
 ```
-
-It makes no difference as to the order of the specified categories and filtered
-codes, the code numbers simply apply to either or both received and transmitted
-network messages. It is not possible to assign complex code filtering rules.
 
 #### Log categories:
 
@@ -140,6 +136,10 @@ network messages. It is not possible to assign complex code filtering rules.
  - `tx`: Transmitted network messages with hexadecimal bytes
  - `msg`: Includes both `r` and `t`
  - `1` .. `1003`: Filter by message code
+
+Categories and codes may be specified in any order, the code numbers simply
+filter both received and transmitted messages.
+
 
 ## Authors
 

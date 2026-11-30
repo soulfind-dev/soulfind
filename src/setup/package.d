@@ -32,7 +32,7 @@ private void enable_log_category(string category)
 
 private void enable_log_categories(string[] log_categories)
 {
-    foreach (category ; log_categories)
+    foreach (category; log_categories)
         enable_log_category(category);
 }
 
@@ -47,25 +47,28 @@ int run(string[] args)
         CommandOption(
             "d", "database", text(
                 "Database path (default: ", default_db_filename, ")."
-            ), "path", null,
-            (values) { db_filename = values[0]; }
+            ),
+            (values) { db_filename = values[0]; },
+            "path"
         ),
         CommandOption(
             "b", "backup", text(
                 "Back up database to file path."
-            ), "path", null,
-            (values) { db_backup_filename = values[0]; }
+            ),
+            (values) { db_backup_filename = values[0]; },
+            "path"
         ),
         CommandOption(
-            "l", "log", "Additional logging.", "categories", ["db"],
-            (values) { enable_log_categories(values); }
+            "l", "log", "Additional logging.",
+            (values) { enable_log_categories(values); },
+            "categories", ["db"]
         ),
         CommandOption(
-            "v", "version", "Show version.", null, null,
+            "v", "version", "Show version.",
             (_) { show_version = true; }
         ),
         CommandOption(
-            "h", "help", "Show this help message.", null, null,
+            "h", "help", "Show this help message.",
             (_) { show_help = true; }
         )
     ];
