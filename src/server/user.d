@@ -510,8 +510,7 @@ final class User
 
     void unwatch(string target_username)
     {
-        if (target_username in watched_users)
-            watched_users.remove(target_username);
+        watched_users.remove(target_username);
     }
 
     bool is_watching(string target_username)
@@ -546,8 +545,7 @@ final class User
 
     void del_liked_item(string item)
     {
-        item = item.toLower;
-        if (likes(item)) liked_items.remove(item);
+        liked_items.remove(item.toLower);
     }
 
     void add_hated_item(string item)
@@ -564,8 +562,7 @@ final class User
 
     void del_hated_item(string item)
     {
-        item = item.toLower;
-        if (hates(item)) hated_items.remove(item);
+        hated_items.remove(item.toLower);
     }
 
     bool likes(string item)

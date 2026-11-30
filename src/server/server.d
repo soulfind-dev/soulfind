@@ -822,7 +822,7 @@ final class Server
 
     void del_user(string username)
     {
-        if (username in users) users.remove(username);
+        users.remove(username);
     }
 
     User get_user(string username)

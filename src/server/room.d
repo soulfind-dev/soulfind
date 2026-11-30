@@ -183,8 +183,7 @@ final class GlobalRoom
 
     void remove_user(string username)
     {
-        if (username in users)
-             users.remove(username);
+        users.remove(username);
     }
 
     bool is_joined(string username)
