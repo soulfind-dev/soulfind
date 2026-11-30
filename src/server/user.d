@@ -223,7 +223,7 @@ final class User
                 );
             }
             else {
-                foreach (ref name, ref _room ; joined_rooms) leave_room(name);
+                foreach (ref room; joined_rooms) leave_room(room.name);
                 server.remove_global_room_user(username);
 
                 update_status(UserStatus.offline);
@@ -309,7 +309,7 @@ final class User
         if (username.strip != username)
             return "No leading and trailing spaces allowed in nick.";
 
-        foreach (ref c ; username) if (!c.isPrintable)
+        foreach (ref c; username) if (!c.isPrintable)
             // Only printable ASCII characters allowed
             return "Invalid characters in nick.";
 
@@ -672,15 +672,15 @@ final class User
     string[] joined_room_names(RoomType type)()
     {
         Appender!(string[]) room_names;
-        foreach (ref name, ref room ; joined_rooms)
+        foreach (ref room; joined_rooms)
             if (type == RoomType.any || room.type == type)
-                room_names ~= name;
+                room_names ~= room.name;
         return room_names[];
     }
 
     bool joined_same_room(string target_username)
     {
-        foreach (ref room ; joined_rooms)
+        foreach (ref room; joined_rooms)
             if (room.is_joined(target_username))
                 return true;
 
@@ -705,7 +705,7 @@ final class User
             );
 
         bool found_space;
-        foreach (i, ref c ; room_name) {
+        foreach (i, ref c; room_name) {
             if (!c.isPrintable) {
                 // Only printable ASCII characters allowed
                 return text(

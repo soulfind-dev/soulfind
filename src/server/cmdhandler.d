@@ -133,7 +133,7 @@ final class CommandHandler
                 "admin", Clock.currTime.toUnixTime
             );
             output ~= text(names.length, " admins.");
-            foreach (ref name ; names) {
+            foreach (ref name; names) {
                 const status = (
                     server.get_user(name) !is null
                 ) ? "online" : "offline";
@@ -156,7 +156,7 @@ final class CommandHandler
             Appender!string output;
             const names = server.db.public_rooms;
             output ~= text(names.length, " public rooms.");
-            foreach (ref name ; names) {
+            foreach (ref name; names) {
                 ulong num_users;
                 room = server.get_room(name);
                 if (room !is null) num_users = room.num_users;
@@ -347,11 +347,11 @@ final class CommandHandler
                 }
             }
             Appender!(User[]) users_to_kick;
-            foreach (ref user ; server.connected_users)
+            foreach (ref user; server.connected_users)
                 if (user.username != admin_username)
                     users_to_kick ~= user;
 
-            foreach (ref user ; users_to_kick) {
+            foreach (ref user; users_to_kick) {
                 server.db.ban_user(user.username, duration);
                 user.disconnect();
             }
@@ -384,7 +384,7 @@ final class CommandHandler
                 break;
             }
             const msg = args[1 .. $].join(" ");
-            foreach (ref username ; server.db.usernames)
+            foreach (ref username; server.db.usernames)
                 respond(username, msg);
             break;
 
@@ -434,14 +434,14 @@ final class CommandHandler
         output ~= room_name;
         output ~= text("\nUsers (", usernames.length, "):");
 
-        foreach (ref username ; usernames) {
+        foreach (ref username; usernames) {
             output ~= "\n    ";
             output ~= username;
         }
 
         output ~= text("\nTickers (", tickers.length, "):");
 
-        foreach (ref ticker ; tickers) {
+        foreach (ref ticker; tickers) {
             output ~= text("\n    [", ticker.username, "] ");
             output ~= ticker.content;
         }
@@ -457,7 +457,7 @@ final class CommandHandler
             output ~= text(
                 server.num_connected_users, " connected users."
             );
-            foreach (ref user ; server.connected_users) {
+            foreach (ref user; server.connected_users) {
                 output ~= "\n    ";
                 output ~= user.username;
                 output ~= text(
@@ -471,7 +471,7 @@ final class CommandHandler
                 "privileges", Clock.currTime.toUnixTime
             );
             output ~= text(users.length, " privileged users.");
-            foreach (ref user ; users) {
+            foreach (ref user; users) {
                 const privileged_until = server.db.user_privileged_until(user);
                 output ~= "\n    ";
                 output ~= user;
@@ -486,7 +486,7 @@ final class CommandHandler
                 "banned", Clock.currTime.toUnixTime
             );
             output ~= text(users.length, " banned users.");
-            foreach (ref user ; users) {
+            foreach (ref user; users) {
                 output ~= "\n    ";
                 output ~= user;
 
@@ -503,7 +503,7 @@ final class CommandHandler
         case null:
             const usernames = server.db.usernames;
             output ~= text(usernames.length, " total users.");
-            foreach (ref username ; usernames) {
+            foreach (ref username; usernames) {
                 output ~= "\n    ";
                 output ~= username;
             }
@@ -627,7 +627,7 @@ final class CommandHandler
             "\n    public tickers: ",
         );
 
-        foreach (ticker ; tickers)
+        foreach (ref ticker; tickers)
             output ~= text(
                 "\n        [", ticker.room_name, "] ", ticker.content
             );
@@ -701,7 +701,7 @@ final class CommandHandler
                 return output[];
 
             auto first = true;
-            foreach (ref room_name ; rooms) {
+            foreach (ref room_name; rooms) {
                 const owner = server.db.get_room_owner(room_name);
                 const members = text(
                     quot,
@@ -737,7 +737,7 @@ final class CommandHandler
                 return output[];
 
             auto first = true;
-            foreach (ticker ; tickers) {
+            foreach (ref ticker; tickers) {
                 const name = ticker.room_name;
                 const content = ticker.content;
 
@@ -761,7 +761,7 @@ final class CommandHandler
                 return output[];
 
             auto first = true;
-            foreach (pm ; pms) {
+            foreach (ref pm; pms) {
                 const id = pm.id;
                 const to_username = pm.to_username;
                 const timestamp = pm.time.toISOExtString;

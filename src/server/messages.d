@@ -1024,7 +1024,7 @@ final class UMessageUsers : UMessage
     {
         super(in_buf, in_username);
 
-        foreach (i ; 0 .. read!uint()) usernames ~= read!string();
+        foreach (i; 0 .. read!uint()) usernames ~= read!string();
         message = read!string();
     }
 }
@@ -1217,31 +1217,31 @@ final class SRoomList : SMessage
         super(RoomList);
 
         write!uint(cast(uint) rooms.length);
-        foreach (ref room ; rooms)
+        foreach (ref room; rooms)
             write!string(room.name);
 
         write!uint(cast(uint) rooms.length);
-        foreach (ref room ; rooms)
+        foreach (ref room; rooms)
             write!uint(room.num_users);
 
         write!uint(cast(uint) rooms_owner.length);
-        foreach (ref room ; rooms_owner)
+        foreach (ref room; rooms_owner)
             write!string(room.name);
 
         write!uint(cast(uint) rooms_owner.length);
-        foreach (ref room ; rooms_owner)
+        foreach (ref room; rooms_owner)
             write!uint(room.num_users);
 
         write!uint(cast(uint) rooms_member.length);
-        foreach (ref room ; rooms_member)
+        foreach (ref room; rooms_member)
             write!string(room.name);
 
         write!uint(cast(uint) rooms_member.length);
-        foreach (ref room ; rooms_member)
+        foreach (ref room; rooms_member)
             write!uint(room.num_users);
 
         write!uint(cast(uint) rooms_operator.length);
-        foreach (ref room_name ; rooms_operator)
+        foreach (ref room_name; rooms_operator)
             write!string(room_name);
     }
 }
@@ -1257,13 +1257,13 @@ final class SJoinRoom : SMessage
         const n = cast(uint) users.length;
 
         write!uint(n);
-        foreach (ref username, ref _user ; users) write!string(username);
+        foreach (ref user; users) write!string(user.username);
 
         write!uint(n);
-        foreach (ref user ; users) write!uint(user.status);
+        foreach (ref user; users) write!uint(user.status);
 
         write!uint(n);
-        foreach (ref user ; users)
+        foreach (ref user; users)
         {
             write!uint(user.upload_speed);
             write!uint(0);  // upload_number, obsolete
@@ -1273,10 +1273,10 @@ final class SJoinRoom : SMessage
         }
 
         write!uint(n);
-        foreach (ref user ; users) write!uint(user.upload_slots_full);
+        foreach (ref user; users) write!uint(user.upload_slots_full);
 
         write!uint(n);
-        foreach (ref user ; users) write!string("");  // country_code, obsolete
+        foreach (ref user; users) write!string("");  // country_code, obsolete
 
         if (owner is null)
             return;
@@ -1284,7 +1284,7 @@ final class SJoinRoom : SMessage
         write!string(owner);
 
         write!uint(cast(uint) operators.length);
-        foreach (ref username ; operators) write!string(username);
+        foreach (ref username; operators) write!string(username);
     }
 }
 
@@ -1432,13 +1432,13 @@ final class SRecommendations : SMessage
         super(Recommendations);
 
         write!uint(cast(uint) recommendations.descending_items.length);
-        foreach (ref recommendation ; recommendations.descending_items)
+        foreach (ref recommendation; recommendations.descending_items)
         {
             write!string(recommendation.item);
             write!int(recommendation.rating);
         }
         write!uint(cast(uint) recommendations.ascending_items.length);
-        foreach (ref recommendation ; recommendations.ascending_items)
+        foreach (ref recommendation; recommendations.ascending_items)
         {
             write!string(recommendation.item);
             write!int(recommendation.rating);
@@ -1453,7 +1453,7 @@ final class SMyRecommendations : SMessage
         super(MyRecommendations);
 
         write!uint(cast(uint) recommendations.length);
-        foreach (ref item ; recommendations)
+        foreach (ref item; recommendations)
         {
             write!string(item);
         }
@@ -1467,13 +1467,13 @@ final class SGlobalRecommendations : SMessage
         super(GlobalRecommendations);
 
         write!uint(cast(uint) recommendations.descending_items.length);
-        foreach (ref recommendation ; recommendations.descending_items)
+        foreach (ref recommendation; recommendations.descending_items)
         {
             write!string(recommendation.item);
             write!int(recommendation.rating);
         }
         write!uint(cast(uint) recommendations.ascending_items.length);
-        foreach (ref recommendation ; recommendations.ascending_items)
+        foreach (ref recommendation; recommendations.ascending_items)
         {
             write!string(recommendation.item);
             write!int(recommendation.rating);
@@ -1490,10 +1490,10 @@ final class SUserInterests : SMessage
         write!string(user);
 
         write!uint(cast(uint) likes.length);
-        foreach (ref item ; likes) write!string(item);
+        foreach (ref item; likes) write!string(item);
 
         write!uint(cast(uint) hates.length);
-        foreach (ref item ; hates) write!string(item);
+        foreach (ref item; hates) write!string(item);
     }
 }
 
@@ -1513,7 +1513,7 @@ final class SSimilarRecommendations : SMessage
 
         write!string(recommendation);
         write!uint(cast(uint) similar_recommendations.length);
-        foreach (ref similar_recommendation ; similar_recommendations)
+        foreach (ref similar_recommendation; similar_recommendations)
             write!string(similar_recommendation);
     }
 }
@@ -1546,7 +1546,7 @@ final class SPrivilegedUsers : SMessage
         super(PrivilegedUsers);
 
         write!uint(cast(uint) users.length);
-        foreach (ref username ; users)
+        foreach (ref username; users)
             write!string(username);
     }
 }
@@ -1602,7 +1602,7 @@ final class SPossibleParents : SMessage
         super(PossibleParents);
 
         write!uint(cast(uint) parents.length);
-        foreach (ref username, ref address ; parents) {
+        foreach (ref username, ref address; parents) {
             write!string(username);
             write!uint(address.addr);
             write!uint(address.port);
@@ -1630,7 +1630,7 @@ final class SSimilarUsers : SMessage
         super(SimilarUsers);
 
         write!uint(cast(uint) users.length);
-        foreach (ref user ; users)
+        foreach (ref user; users)
         {
             write!string(user.username);
             write!uint(user.rating);
@@ -1647,7 +1647,7 @@ final class SItemRecommendations : SMessage
         write!string(item);
         write!uint(cast(uint) recommendations.length);
 
-        foreach (ref recommendation ; recommendations)
+        foreach (ref recommendation; recommendations)
         {
             write!string(recommendation.item);
             write!int(recommendation.rating);
@@ -1663,7 +1663,7 @@ final class SItemSimilarUsers : SMessage
 
         write!string(item);
         write!uint(cast(uint) usernames.length);
-        foreach (ref username ; usernames) write!string(username);
+        foreach (ref username; usernames) write!string(username);
     }
 }
 
@@ -1675,7 +1675,7 @@ final class SRoomTickers : SMessage
 
         write!string(room_name);
         write!uint(cast(uint) tickers.length);
-        foreach (ref ticker ; tickers) {
+        foreach (ref ticker; tickers) {
             write!string(ticker.username);
             write!string(ticker.content);
         }
@@ -1742,7 +1742,7 @@ final class SRoomMembers : SMessage
 
         write!string(room_name);
         write!uint(cast(uint) usernames.length);
-        foreach (ref username ; usernames) write!string(username);
+        foreach (ref username; usernames) write!string(username);
     }
 }
 
@@ -1858,7 +1858,7 @@ final class SRoomOperators : SMessage
 
         write!string(room_name);
         write!uint(cast(uint) usernames.length);
-        foreach (ref username ; usernames) write!string(username);
+        foreach (ref username; usernames) write!string(username);
     }
 }
 
@@ -1882,7 +1882,7 @@ final class SRelatedSearch : SMessage
 
         write!string(search_term);
         write!uint(cast(uint) related_terms.length);
-        foreach (ref search ; related_terms)
+        foreach (ref search; related_terms)
         {
             write!string(search.term);
             write!uint(search.score);
@@ -1897,7 +1897,7 @@ final class SExcludedSearchPhrases : SMessage
         super(ExcludedSearchPhrases);
 
         write!uint(cast(uint) phrases.length);
-        foreach (ref phrase ; phrases) write!string(phrase);
+        foreach (ref phrase; phrases) write!string(phrase);
     }
 }
 

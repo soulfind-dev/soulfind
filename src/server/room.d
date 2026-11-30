@@ -36,7 +36,7 @@ final class Room
 
     void disband()
     {
-        foreach (ref user ; users) user.leave_room(name);
+        foreach (ref user; users) user.leave_room(name);
     }
 
 
@@ -103,7 +103,7 @@ final class Room
             "[Msg] Transmit=> ", blue, msg.name, norm, " (code ", msg.code,
             ") to joined room members..."
         );
-        foreach (ref user ; users)
+        foreach (ref user; users)
             if (user.username !in excluded_users)
                 user.send_message!(Logging.disabled)(msg);
     }
@@ -119,7 +119,7 @@ final class Room
         if (message.length > max_chat_message_length)
             return;
 
-        foreach (ref c ; message) if (c == '\n' || c == '\r')
+        foreach (ref c; message) if (c == '\n' || c == '\r')
             return;
 
         scope msg = new SSayChatroom(name, username, message);
@@ -197,7 +197,7 @@ final class GlobalRoom
             "[Msg] Transmit=> ", blue, msg.name, norm, " (code ", msg.code,
             ") to global room users..."
         );
-        foreach (ref user ; users) user.send_message!(Logging.disabled)(msg);
+        foreach (ref user; users) user.send_message!(Logging.disabled)(msg);
     }
 
     void say(string room_name, string username, string message)
