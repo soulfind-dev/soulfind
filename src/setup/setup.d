@@ -163,7 +163,7 @@ final class Setup
 
         Appender!string output;
         output ~= text("\n", bold, "Admins: ", norm);
-        foreach (ref name ; names) {
+        foreach (ref name; names) {
             const admin_until = db.admin_until(name);
             output ~= "\n\t";
             output ~= name;
@@ -416,7 +416,7 @@ final class Setup
         Appender!string output;
         output ~= text("\n", bold, "Filtered users:", norm);
 
-        foreach (ref name ; names) {
+        foreach (ref name; names) {
             output ~= "\n\t";
             output ~= name;
         }
@@ -436,7 +436,7 @@ final class Setup
             "-side):", norm
         );
 
-        foreach (phrase ; phrases) {
+        foreach (ref phrase; phrases) {
             output ~= "\n\t";
             output ~= phrase;
         }
@@ -543,14 +543,14 @@ final class Setup
 
         const now = Clock.currTime;
         const admin_until = db.admin_until(username);
-        auto admin = (admin_until > now)
+        const admin = (admin_until > now)
             ? text("until ", admin_until.toSimpleString) : "no";
         const banned_until = db.user_banned_until(username);
         auto banned = "no";
         const privileged_until = db.user_privileged_until(username);
-        auto privileged = (privileged_until > now)
+        const privileged = (privileged_until > now)
             ? text("until ", privileged_until.toSimpleString) : "no";
-        const supporter = (privileged_until > SysTime()) ? "yes" : "no";
+        const supporter = (privileged_until > SysTime.init) ? "yes" : "no";
         const searchable = db.is_user_unsearchable(username) ? "no" : "yes";
         const rooms_owner = db.owned_rooms(username).join(", ");
         const rooms_member = db.member_rooms!(RoomMemberType.any)(
@@ -573,8 +573,8 @@ final class Setup
             "\n\tprivileged: ", privileged,
             "\n\tsupporter: ", supporter,
             "\n\tsearchable: ", searchable,
-            "\n\tfiles: ", stats.shared_files,
-            "\n\tfolders: ", stats.shared_folders,
+            "\n\tfiles: ", stats.num_files,
+            "\n\tfolders: ", stats.num_folders,
             "\n\tupload speed: ", stats.upload_speed,
             "\n\towned rooms: ", rooms_owner,
             "\n\tmember rooms: ", rooms_member,
@@ -582,12 +582,8 @@ final class Setup
             "\n\troom tickers: "
         );
 
-        if (tickers.length > 0) {
-            foreach (ticker ; tickers)
-                output ~= text(
-                    "\n\t   [", ticker.room_name, "] ", ticker.content
-                );
-        }
+        foreach (ref ticker; tickers)
+            output ~= text("\n\t   [", ticker.room_name, "] ", ticker.content);
 
         writeln(output[]);
         registered_users();
@@ -611,21 +607,21 @@ final class Setup
         enum j_quot = "\", \"";
 
         const admin_until = db.admin_until(username);
-        auto admin = (admin_until > SysTime())
+        const admin = (admin_until > SysTime.init)
             ? text(quot, admin_until.toISOExtString, quot)
             : "null";
 
         const banned_until = db.user_banned_until(username);
-        auto banned = (banned_until > SysTime())
+        const banned = (banned_until > SysTime.init)
             ? text(quot, banned_until.toISOExtString, quot)
             : "null";
 
         const privileged_until = db.user_privileged_until(username);
-        auto privileged = (privileged_until > SysTime())
+        const privileged = (privileged_until > SysTime.init)
             ? text(quot, privileged_until.toISOExtString, quot)
             : "null";
 
-        const supporter = (privileged_until > SysTime()) ? "true" : "false";
+        const supporter = (privileged_until > SysTime.init) ? "true" : "false";
         const searchable = (
             db.is_user_unsearchable(username) ? "false" : "true"
         );
@@ -640,7 +636,7 @@ final class Setup
                 return output[];
 
             auto first = true;
-            foreach (ref room_name ; rooms) {
+            foreach (ref room_name; rooms) {
                 const owner = db.get_room_owner(room_name);
                 const members = text(
                     quot, db.room_members!(RoomMemberType.any)(room_name)
@@ -674,7 +670,7 @@ final class Setup
                 return output[];
 
             auto first = true;
-            foreach (ticker ; tickers) {
+            foreach (ref ticker; tickers) {
                 const name = ticker.room_name;
                 const content = ticker.content;
 
@@ -701,8 +697,8 @@ final class Setup
             "\n        \"privileged_until\": ", privileged, ",",
             "\n        \"supporter\": ", supporter, ",",
             "\n        \"searchable\": ", searchable, ",",
-            "\n        \"num_files\": ", stats.shared_files, ",",
-            "\n        \"num_folders\": ", stats.shared_folders, ",",
+            "\n        \"num_files\": ", stats.num_files, ",",
+            "\n        \"num_folders\": ", stats.num_folders, ",",
             "\n        \"upload_speed\": ", stats.upload_speed, ",",
             "\n        \"private_rooms_owner\": {", rooms, "}",
             "\n        \"private_rooms_member\": {", rooms(false), "}",
@@ -852,7 +848,7 @@ final class Setup
         Appender!string output;
         output ~= text("\n", bold, "Registered users:", norm);
 
-        foreach (ref name ; names) {
+        foreach (ref name; names) {
             output ~= "\n\t";
             output ~= name;
         }
@@ -868,7 +864,7 @@ final class Setup
         Appender!string output;
         output ~= text("\n", bold, "Privileged users:", norm);
 
-        foreach (ref name ; names) {
+        foreach (ref name; names) {
             const privileged_until = db.user_privileged_until(name);
             output ~= "\n\t";
             output ~= name;
@@ -886,7 +882,7 @@ final class Setup
         Appender!string output;
         output ~= text("\n", bold, "Banned users: ", norm);
 
-        foreach (ref name ; names) {
+        foreach (ref name; names) {
             const banned_until = db.user_banned_until(name);
             if (banned_until != SysTime.max) {
                 output ~= "\n\t";
