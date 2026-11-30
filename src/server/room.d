@@ -192,9 +192,18 @@ final class GlobalRoom
         return (username in users) ? true : false;
     }
 
+    void send_to_all(scope SMessage msg)
+    {
+        if (log_msg && users.length > 0) writeln(
+            "[Msg] Transmit=> ", blue, msg.name, norm, " (code ", msg.code,
+            ") to global room users..."
+        );
+        foreach (ref user ; users) user.send_message!(Logging.disabled)(msg);
+    }
+
     void say(string room_name, string username, string message)
     {
         scope msg = new SGlobalRoomMessage(room_name, username, message);
-        foreach (ref user ; users) user.send_message!(Logging.disabled)(msg);
+        send_to_all(msg);
     }
 }
