@@ -256,13 +256,13 @@ final class Server
 
     void del_user_pms(string username, bool include_received = false)
     {
-        Appender!(PM[]) pms_to_remove;
+        Appender!(uint[]) ids_to_remove;
         foreach (ref pm ; pms) {
             if (pm.from_username == username
                     || (include_received && pm.to_username == username))
-                pms_to_remove ~= pm;
+                ids_to_remove ~= pm.id;
         }
-        foreach (ref pm ; pms_to_remove) pms.remove(pm.id);
+        foreach (ref id ; ids_to_remove) pms.remove(id);
     }
 
 
