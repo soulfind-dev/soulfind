@@ -20,9 +20,9 @@ struct CommandOption {
     string                  s_parameter;
     string                  l_parameter;
     string                  description;
+    void delegate(string[]) callback;
     string                  choice_name;
     string[]                defaults;
-    void delegate(string[]) callback;
 }
 
 final class CommandException : Exception

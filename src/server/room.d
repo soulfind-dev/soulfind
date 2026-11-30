@@ -36,7 +36,7 @@ final class Room
 
     void disband()
     {
-        foreach (ref user ; users) user.leave_room(name);
+        foreach (ref user; users) user.leave_room(name);
     }
 
 
@@ -107,7 +107,7 @@ final class Room
             if (log_msg_tx) writeln(dim, msg.hexadecimal, norm);
         }
 
-        foreach (ref user ; users)
+        foreach (ref user; users)
             if (user.username !in excluded_users)
                 user.send_message!(Logging.disabled)(msg);
     }
@@ -123,7 +123,7 @@ final class Room
         if (message.length > max_chat_message_length)
             return;
 
-        foreach (ref c ; message) if (c == '\n' || c == '\r')
+        foreach (ref c; message) if (c == '\n' || c == '\r')
             return;
 
         scope msg = new SSayChatroom(name, username, message);
@@ -187,8 +187,7 @@ final class GlobalRoom
 
     void remove_user(string username)
     {
-        if (username in users)
-             users.remove(username);
+        users.remove(username);
     }
 
     bool is_joined(string username)
@@ -196,9 +195,18 @@ final class GlobalRoom
         return (username in users) ? true : false;
     }
 
+    void send_to_all(scope SMessage msg)
+    {
+        if (log_msg && users.length > 0) writeln(
+            "[Msg] Transmit=> ", blue, msg.name, norm, " (code ", msg.code,
+            ") to global room users..."
+        );
+        foreach (ref user; users) user.send_message!(Logging.disabled)(msg);
+    }
+
     void say(string room_name, string username, string message)
     {
         scope msg = new SGlobalRoomMessage(room_name, username, message);
-        foreach (ref user ; users) user.send_message(msg);
+        send_to_all(msg);
     }
 }

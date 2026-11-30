@@ -108,7 +108,7 @@ VerifyPasswordResult verify_password(string hash, string password)
     if (hash_parts.empty)
         return result;
 
-    foreach (param; hash_parts.front.splitter(",")) {
+    foreach (ref param; hash_parts.front.splitter(",")) {
         const parts = param.split("=");
         if (parts.length != 2)
             continue;
@@ -162,7 +162,7 @@ void process_password_tasks()
     Appender!(HashCallback[])    hash_password_tasks_to_remove;
     Appender!(VerifyCallback[])  verify_password_tasks_to_remove;
 
-    foreach (ref callback, ref task ; hash_password_tasks) {
+    foreach (ref callback, ref task; hash_password_tasks) {
         if (!task.done)
             continue;
 
@@ -173,10 +173,10 @@ void process_password_tasks()
         if (!atomicLoad(*cancel))
             callback(result.password, result.hash);
     }
-    foreach (ref callback ; hash_password_tasks_to_remove)
+    foreach (ref callback; hash_password_tasks_to_remove)
         hash_password_tasks.remove(callback);
 
-    foreach (ref callback, ref task ; verify_password_tasks) {
+    foreach (ref callback, ref task; verify_password_tasks) {
         if (!task.done)
             continue;
 
@@ -187,7 +187,7 @@ void process_password_tasks()
         if (!atomicLoad(*cancel))
             callback(result.password, result.matches, result.iterations);
     }
-    foreach (ref callback ; verify_password_tasks_to_remove)
+    foreach (ref callback; verify_password_tasks_to_remove)
         verify_password_tasks.remove(callback);
 }
 
