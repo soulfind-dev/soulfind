@@ -90,7 +90,7 @@ final class Server
         if (search_term.length > max_search_term_length)
             return;
 
-        if (is_user_unsearchable(to_username))
+        if (to_username in unsearchable_users)
             return;
 
         auto user = get_user(to_username);
@@ -156,11 +156,6 @@ final class Server
 
         scope msg = new SExcludedSearchPhrases(search_filters);
         user.send_message(msg);
-    }
-
-    bool is_user_unsearchable(string username)
-    {
-        return username in unsearchable_users ? true : false;
     }
 
     void refresh_search_filters()

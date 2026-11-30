@@ -665,7 +665,7 @@ final class CommandHandler
         );
         const supporter = user.supporter ? "true" : "false";
         const searchable = (
-            server.is_user_unsearchable(username) ? "false" : "true"
+            server.db.is_user_unsearchable(username) ? "false" : "true"
         );
 
         const liked_items = text(
