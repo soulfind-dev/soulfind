@@ -163,7 +163,7 @@ final class Setup
 
         Appender!string output;
         output ~= text("\n", bold, "Admins: ", norm);
-        foreach (ref name ; names) {
+        foreach (ref name; names) {
             const admin_until = db.admin_until(name);
             output ~= "\n\t";
             output ~= name;
@@ -416,7 +416,7 @@ final class Setup
         Appender!string output;
         output ~= text("\n", bold, "Filtered users:", norm);
 
-        foreach (ref name ; names) {
+        foreach (ref name; names) {
             output ~= "\n\t";
             output ~= name;
         }
@@ -436,7 +436,7 @@ final class Setup
             "-side):", norm
         );
 
-        foreach (phrase ; phrases) {
+        foreach (ref phrase; phrases) {
             output ~= "\n\t";
             output ~= phrase;
         }
@@ -582,12 +582,8 @@ final class Setup
             "\n\troom tickers: "
         );
 
-        if (tickers.length > 0) {
-            foreach (ticker ; tickers)
-                output ~= text(
-                    "\n\t   [", ticker.room_name, "] ", ticker.content
-                );
-        }
+        foreach (ref ticker; tickers)
+            output ~= text("\n\t   [", ticker.room_name, "] ", ticker.content);
 
         writeln(output[]);
         registered_users();
@@ -640,7 +636,7 @@ final class Setup
                 return output[];
 
             auto first = true;
-            foreach (ref room_name ; rooms) {
+            foreach (ref room_name; rooms) {
                 const owner = db.get_room_owner(room_name);
                 const members = text(
                     quot, db.room_members!(RoomMemberType.any)(room_name)
@@ -674,7 +670,7 @@ final class Setup
                 return output[];
 
             auto first = true;
-            foreach (ticker ; tickers) {
+            foreach (ref ticker; tickers) {
                 const name = ticker.room_name;
                 const content = ticker.content;
 
@@ -852,7 +848,7 @@ final class Setup
         Appender!string output;
         output ~= text("\n", bold, "Registered users:", norm);
 
-        foreach (ref name ; names) {
+        foreach (ref name; names) {
             output ~= "\n\t";
             output ~= name;
         }
@@ -868,7 +864,7 @@ final class Setup
         Appender!string output;
         output ~= text("\n", bold, "Privileged users:", norm);
 
-        foreach (ref name ; names) {
+        foreach (ref name; names) {
             const privileged_until = db.user_privileged_until(name);
             output ~= "\n\t";
             output ~= name;
@@ -886,7 +882,7 @@ final class Setup
         Appender!string output;
         output ~= text("\n", bold, "Banned users: ", norm);
 
-        foreach (ref name ; names) {
+        foreach (ref name; names) {
             const banned_until = db.user_banned_until(name);
             if (banned_until != SysTime.max) {
                 output ~= "\n\t";

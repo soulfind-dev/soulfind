@@ -405,7 +405,7 @@ final class MessageHandler
 
         case GlobalRecommendations:
             scope msg = new UGlobalRecommendations(msg_buf, user.username);
-            scope response_msg = new SGetGlobalRecommendations(
+            scope response_msg = new SGlobalRecommendations(
                 server.global_recommendations
             );
             user.send_message(response_msg);
@@ -738,7 +738,7 @@ final class MessageHandler
                 break;
 
             enum connected_only = true;
-            foreach (ref to_username ; msg.usernames)
+            foreach (ref to_username; msg.usernames)
                 server.send_pm(
                     user.username, to_username, msg.message, connected_only
                 );

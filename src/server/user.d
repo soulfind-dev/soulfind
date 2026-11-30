@@ -223,7 +223,7 @@ final class User
                 );
             }
             else {
-                foreach (ref name, ref _room ; joined_rooms) leave_room(name);
+                foreach (ref room; joined_rooms) leave_room(room.name);
                 server.remove_global_room_user(username);
 
                 update_status(UserStatus.offline);
@@ -309,7 +309,7 @@ final class User
         if (username.strip != username)
             return "No leading and trailing spaces allowed in nick.";
 
-        foreach (ref c ; username) if (!c.isPrintable)
+        foreach (ref c; username) if (!c.isPrintable)
             // Only printable ASCII characters allowed
             return "Invalid characters in nick.";
 
@@ -324,7 +324,7 @@ final class User
                               string detail = null)
     {
         login_rejection = LoginRejection(reason, detail);
-        scope response_msg = new SLogin(false, login_rejection);
+        scope response_msg = new SLoginRejected(login_rejection);
         send_message(response_msg);
     }
 
@@ -363,8 +363,8 @@ final class User
         const checksum = digest!MD5(password)
             .toHexString!(LetterCase.lower)
             .idup;
-        scope response_msg = new SLogin(
-            true, login_rejection, motd, address.addr, checksum, supporter
+        scope response_msg = new SLoginAccepted(
+            motd, address.addr, checksum, supporter
         );
         scope wish_interval_msg = new SWishlistInterval(
             privileged ? wish_interval_privileged : wish_interval
@@ -510,8 +510,7 @@ final class User
 
     void unwatch(string target_username)
     {
-        if (target_username in watched_users)
-            watched_users.remove(target_username);
+        watched_users.remove(target_username);
     }
 
     bool is_watching(string target_username)
@@ -546,8 +545,7 @@ final class User
 
     void del_liked_item(string item)
     {
-        item = item.toLower;
-        if (likes(item)) liked_items.remove(item);
+        liked_items.remove(item.toLower);
     }
 
     void add_hated_item(string item)
@@ -564,8 +562,7 @@ final class User
 
     void del_hated_item(string item)
     {
-        item = item.toLower;
-        if (hates(item)) hated_items.remove(item);
+        hated_items.remove(item.toLower);
     }
 
     bool likes(string item)
@@ -675,15 +672,15 @@ final class User
     string[] joined_room_names(RoomType type)()
     {
         Appender!(string[]) room_names;
-        foreach (ref name, ref room ; joined_rooms)
+        foreach (ref room; joined_rooms)
             if (type == RoomType.any || room.type == type)
-                room_names ~= name;
+                room_names ~= room.name;
         return room_names[];
     }
 
     bool joined_same_room(string target_username)
     {
-        foreach (ref room ; joined_rooms)
+        foreach (ref room; joined_rooms)
             if (room.is_joined(target_username))
                 return true;
 
@@ -708,7 +705,7 @@ final class User
             );
 
         bool found_space;
-        foreach (i, ref c ; room_name) {
+        foreach (i, ref c; room_name) {
             if (!c.isPrintable) {
                 // Only printable ASCII characters allowed
                 return text(

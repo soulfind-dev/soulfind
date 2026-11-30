@@ -229,7 +229,7 @@ final class Database
         bool integrity_success;
         if (log_db) writeln("[DB] Checking database integrity");
 
-        foreach (ref record ; query("PRAGMA integrity_check;")) {
+        foreach (ref record; query("PRAGMA integrity_check;")) {
             const result = record[0];
             if (result == "ok") {
                 integrity_success = true;
@@ -239,7 +239,7 @@ final class Database
             integrity_success = false;
             writeln("[DB] Integrity issue detected: ", result);
         }
-        foreach (ref record ; query("PRAGMA foreign_key_check;")) {
+        foreach (ref record; query("PRAGMA foreign_key_check;")) {
             integrity_success = false;
             writeln("[DB] Foreign key issue detected: ", record.join(", "));
         }
@@ -514,7 +514,7 @@ final class Database
         );
 
         Appender!(string[]) phrases;
-        foreach (record ; query(sql, [text(cast(uint) type)]))
+        foreach (ref record; query(sql, [text(cast(uint) type)]))
             phrases ~= record[0];
 
         return phrases[];
@@ -906,7 +906,7 @@ final class Database
         sql ~= ";";
 
         Appender!(string[]) usernames;
-        foreach (ref record ; query(sql[], parameters)) usernames ~= record[0];
+        foreach (ref record; query(sql[], parameters)) usernames ~= record[0];
         return usernames[];
     }
 
@@ -984,7 +984,7 @@ final class Database
         );
 
         Appender!(string[]) rooms;
-        foreach (record ; query(sql, [text(cast(uint) RoomType._public)]))
+        foreach (ref record; query(sql, [text(cast(uint) RoomType._public)]))
             rooms ~= record[0];
         return rooms[];
     }
@@ -998,7 +998,7 @@ final class Database
         const res = query(sql, [text(cast(uint) RoomType._public), username]);
 
         Appender!(string[]) rooms;
-        foreach (record ; res) rooms ~= record[0];
+        foreach (ref record; res) rooms ~= record[0];
         return rooms[];
     }
 
@@ -1020,7 +1020,7 @@ final class Database
         }
 
         Appender!(string[]) rooms;
-        foreach (record ; query(sql[], parameters[])) rooms ~= record[0];
+        foreach (ref record; query(sql[], parameters[])) rooms ~= record[0];
         return rooms[];
     }
 
@@ -1158,7 +1158,7 @@ final class Database
         sql ~= ";";
 
         Appender!(string[]) members;
-        foreach (ref record ; query(sql[], parameters[])) members ~= record[0];
+        foreach (ref record; query(sql[], parameters[])) members ~= record[0];
         return members[];
     }
 
@@ -1267,7 +1267,7 @@ final class Database
         );
 
         const res = query(sql, [room_name]);
-        foreach (ref record ; res) {
+        foreach (ref record; res) {
             const username = record[0], content = record[1];
             tickers ~= RoomTicker(room_name, username, content);
         }
@@ -1293,7 +1293,7 @@ final class Database
         sql ~= ";";
 
         Appender!(RoomTicker[]) tickers;
-        foreach (ref record ; query(sql[], parameters[])) {
+        foreach (ref record; query(sql[], parameters[])) {
             const room_name = record[0], content = record[1];
             tickers ~= RoomTicker(room_name, username, content);
         }
@@ -1341,7 +1341,7 @@ final class Database
             return ret[];
         }
 
-        foreach (i, ref parameter ; parameters) {
+        foreach (i, ref parameter; parameters) {
             const index = cast(int) i + 1;
             if (parameter !is null)
                 res = bind_text(stmt, index, parameter);
@@ -1358,7 +1358,7 @@ final class Database
         res = step(stmt);
         while (res == SQLITE_ROW) {
             Appender!(string[]) record;
-            foreach (i ; 0 .. column_count(stmt))
+            foreach (i; 0 .. column_count(stmt))
                 record ~= column_text(stmt, i);
 
             ret ~= record[];
