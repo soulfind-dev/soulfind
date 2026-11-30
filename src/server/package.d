@@ -25,23 +25,25 @@ int run(string[] args)
         CommandOption(
             "d", "database", text(
                 "Database path (default: ", default_db_filename, ")."
-            ), "path", null,
-            (values) { db_filename = values[0]; }
+            ),
+            (values) { db_filename = values[0]; },
+            "path"
         ),
         CommandOption(
-            "p", "port", "Listening port.", "port", null,
-            (values) { port = values[0].to!ushort; }
+            "p", "port", "Listening port.",
+            (values) { port = values[0].to!ushort; },
+            "port"
         ),
         CommandOption(
-            "", "debug", "Enable debug logging.", null, null,
+            "", "debug", "Enable debug logging.",
             (_) { enable_debug = true; }
         ),
         CommandOption(
-            "v", "version", "Show version.", null, null,
+            "v", "version", "Show version.",
             (_) { show_version = true; }
         ),
         CommandOption(
-            "h", "help", "Show this help message.", null, null,
+            "h", "help", "Show this help message.",
             (_) { show_help = true; }
         )
     ];
