@@ -26,6 +26,13 @@ import std.datetime : Clock, ClockType, MonoTime, msecs, SysTime, UTC;
 import std.random : unpredictableSeed;
 import std.stdio : writeln;
 
+private struct QueuedSearch
+{
+    SFileSearch  msg;
+    User         to_user;
+    Room         to_room;
+}
+
 final class Server
 {
     const SysTime                      started_at;
@@ -40,7 +47,7 @@ final class Server
     private User[string]               users;
     private PM[uint]                   pms;
     private Room[string]               rooms;
-    private Appender!(SFileSearch[])   queued_searches;
+    private Appender!(QueuedSearch[])  queued_searches;
     private string[]                   search_filters;
     private bool[string]               unsearchable_users;
 
@@ -80,8 +87,9 @@ final class Server
         if (db.is_search_term_filtered(search_term))
             return;
 
-        // Batch outgoing messages to reduce bandwidth overhead of TCP packets
-        queued_searches ~= new SFileSearch(username, token, search_term);
+        queued_searches ~= QueuedSearch(
+            new SFileSearch(username, token, search_term)
+        );
     }
 
     void search_user_files(uint token, string search_term,
@@ -100,9 +108,8 @@ final class Server
         if (db.is_search_term_filtered(search_term))
             return;
 
-        // Batch outgoing messages to reduce bandwidth overhead of TCP packets
-        queued_searches ~= new SFileSearch(
-            from_username, token, search_term, user
+        queued_searches ~= QueuedSearch(
+            new SFileSearch(from_username, token, search_term), user
         );
     }
 
@@ -122,9 +129,8 @@ final class Server
         if (db.is_search_term_filtered(search_term))
             return;
 
-        // Batch outgoing messages to reduce bandwidth overhead of TCP packets
-        queued_searches ~= new SFileSearch(
-            username, token, search_term, null, room
+        queued_searches ~= QueuedSearch(
+            new SFileSearch(username, token, search_term), null, room
         );
     }
 
@@ -133,16 +139,17 @@ final class Server
         if ((current_time - last_search_dist) < search_dist_interval)
             return;
 
-        foreach (ref msg; queued_searches) {
-            if (msg.receiving_user !is null) {
-                msg.receiving_user.send_message(msg);
+        // Batch outgoing messages to reduce bandwidth overhead of TCP packets
+        foreach (ref search; queued_searches) {
+            if (search.to_user !is null) {
+                search.to_user.send_message(search.msg);
                 continue;
             }
-            if (msg.receiving_room !is null) {
-                msg.receiving_room.send_to_all(msg, unsearchable_users);
+            if (search.to_room !is null) {
+                search.to_room.send_to_all(search.msg, unsearchable_users);
                 continue;
             }
-            send_to_all(msg, unsearchable_users);
+            send_to_all(search.msg, unsearchable_users);
         }
         queued_searches.clear();
         last_search_dist = current_time;
