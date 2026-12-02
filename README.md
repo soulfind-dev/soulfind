@@ -105,17 +105,40 @@ argument:
 soulfind -p 1234
 ```
 
-### Debug Logging
+### Logging
 
-Enable detailed debug logging by providing the `--debug` flag:
-
-```
-soulfind --debug
-```
+Enable additional logging by providing a `-l` or `--log` flag (this includes
+the `conn`, `db` and `msg` log categories by default):
 
 ```
-soulsetup --debug
+soulfind -l
 ```
+
+```
+soulsetup -l
+```
+
+Specific log categories and message codes can also be logged. In the following
+example, the `conn`, `rx` and `t` log categories are enabled with filtering of
+only message codes `1`, `2` and `1003`, to customize the `soulfind` log output:
+
+```
+soulfind -l conn rx t 1 2 1003
+```
+
+#### Log categories:
+
+ - `conn`: Connections
+ - `db`: Database operations
+ - `r`: Received network messages
+ - `rx`: Received network messages with hexadecimal bytes
+ - `t`: Transmitted network messages
+ - `tx`: Transmitted network messages with hexadecimal bytes
+ - `msg`: Includes both `r` and `t`
+ - `1` .. `1003`: Filter by message code
+
+Categories and codes may be specified in any order, the code numbers simply
+filter both received and transmitted messages.
 
 
 ## Authors
@@ -128,5 +151,6 @@ People who have contributed to Soulfind:
  - seeschloss (creator)
  - mathiascode
  - slook
+ - jpdillingham
 
 © 2005–2026 Soulfind Contributors

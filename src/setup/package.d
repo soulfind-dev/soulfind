@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024-2025 Soulfind Contributors
+// SPDX-FileCopyrightText: 2024-2026 Soulfind Contributors
 // SPDX-FileCopyrightText: 2005-2017 SeeSchloss <seeschloss@seeschloss.org>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -11,12 +11,35 @@ import soulfind.defines : default_db_filename, exit_message, log_db;
 import soulfind.setup.setup : Setup;
 import std.conv : text;
 import std.stdio : writeln;
+import std.string : join;
+
+static all_log_categories = ["db"];
+
+private void enable_log_category(string category)
+{
+    switch (category) {
+    case "db":
+        log_db = true;
+        break;
+
+    default:
+        writeln(
+            "Available log categories: '", all_log_categories.join("' '"), "'"
+        );
+        throw new Exception("Unknown log category '" ~ category ~ "'");
+    }
+}
+
+private void enable_log_categories(string[] log_categories)
+{
+    foreach (category; log_categories)
+        enable_log_category(category);
+}
 
 int run(string[] args)
 {
     string  db_filename = default_db_filename;
     string  db_backup_filename;
-    bool    enable_debug;
     bool    show_version;
     bool    show_help;
 
@@ -36,8 +59,9 @@ int run(string[] args)
             "path"
         ),
         CommandOption(
-            "", "debug", "Enable debug logging.",
-            (_) { enable_debug = true; }
+            "l", "log", "Additional logging.",
+            (values) { enable_log_categories(values); },
+            "categories", ["db"]
         ),
         CommandOption(
             "v", "version", "Show version.",
@@ -66,8 +90,6 @@ int run(string[] args)
         print_help("Soulfind server management tool", options);
         return 0;
     }
-
-    if (enable_debug) log_db = true;
 
     int exit_code;
     auto setup = new Setup(db_filename);
