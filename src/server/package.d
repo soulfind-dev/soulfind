@@ -11,6 +11,7 @@ import soulfind.cli : CommandOption, parse_args, print_help, print_version,
 import soulfind.defines : default_db_filename, exit_message, log_conn, log_db,
                           log_msg_codes, log_msg_in, log_msg_out, log_msg_rx,
                           log_msg_tx;
+import soulfind.server.conns : increase_fd_limit;
 import soulfind.server.server : Server;
 import soulfind.signal : setup_signal_handler;
 import std.conv : ConvException, text, to;
@@ -146,18 +147,4 @@ int main(string[] args)
 
     writeln("\n", exit_message);
     return exit_code;
-}
-
-@trusted
-private void increase_fd_limit()
-{
-    // Increase file descriptor limit for concurrent connections
-    version (Posix) {
-        import core.sys.posix.sys.resource : getrlimit, rlimit, RLIMIT_NOFILE,
-                                             setrlimit;
-        rlimit rlim;
-        getrlimit(RLIMIT_NOFILE, &rlim);
-        rlim.rlim_cur = rlim.rlim_max;
-        setrlimit(RLIMIT_NOFILE, &rlim);
-    }
 }
