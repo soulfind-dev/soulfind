@@ -7,7 +7,7 @@ module soulfind.server.messages;
 @safe:
 
 import soulfind.defines : blue, dim, norm, red, RoomTicker;
-import soulfind.server.log : Log, log_msg_codes, log_msg_in, log_msg_rx;
+import soulfind.log : Category, Log, log, msg_logged;
 import soulfind.server.user : User;
 import std.array : Appender;
 import std.ascii : hexDigits;
@@ -15,7 +15,6 @@ import std.bitmanip : Endian, nativeToLittleEndian, peek;
 import std.conv : text;
 import std.datetime : days, Duration, SysTime;
 import std.socket : InternetAddress;
-import std.stdio : writeln;
 import std.string : join;
 import std.utf : UTFException, validate;
 
@@ -197,20 +196,20 @@ abstract class UMessage
     private const(ubyte)[]  in_buf;
 
     this(const(ubyte)[] in_buf, string in_username = null,
-         Log log = Log.all) scope
+         Log logging = Log.all) scope
     {
         this.in_buf = in_buf;
         code = read!uint();
 
-        if (log == Log.disabled || !log_msg_in || code !in log_msg_codes)
+        if (logging == Log.disabled || !msg_logged(code))
             return;
 
-        if (log == Log.redacted) in_username = "[ redacted ]";
-        writeln(
-            "[MSG] Received <- ", blue, this.name, norm, " (code ", code,
+        if (logging == Log.redacted) in_username = "[ redacted ]";
+        log!(Category.r)(
+            "Received <- ", blue, this.name, norm, " (code ", code,
             ") <- from user ", blue, in_username, norm
         );
-        if (log != Log.redacted && log_msg_rx) writeln(dim, hex, norm);
+        if (logging != Log.redacted) log!(Category.rx)(dim, hex, norm);
     }
 
     private string name() scope
@@ -279,7 +278,7 @@ abstract class UMessage
             }
         }
         else {
-            if (log_msg_in) writeln(
+            log!(Category.r)(
                 "[MSG] Message code ", code, ", offset ", offset,
                 ", not enough data reading ", T.stringof, " of size ", size
             );
@@ -1098,12 +1097,12 @@ final class UUnknownMessage : UMessage
     {
         super(in_buf, in_username, Log.disabled);
 
-        writeln(
-            "[MSG] Unimplemented message code ", red, code, norm,
+        log(
+            "Unimplemented message code ", red, code, norm,
             " from user ", blue, in_username, norm, " with length ",
             in_buf.length
         );
-        if (log_msg_rx && code in log_msg_codes) writeln(red, hex, norm);
+        if (msg_logged(code)) log!(Category.rx)(red, hex, norm);
     }
 }
 

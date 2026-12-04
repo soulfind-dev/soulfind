@@ -9,11 +9,31 @@ module soulfind.setup;
 import soulfind.cli : CommandOption, parse_args, print_help, print_version,
                       setup_console;
 import soulfind.defines : default_db_filename, exit_message;
-import soulfind.setup.log : enable_log_categories;
+import soulfind.log : Category, enable, log, UnknownCategoryException;
 import soulfind.setup.setup : Setup;
 import soulfind.signal : setup_signal_handler;
 import std.conv : text;
 import std.stdio : writeln;
+import std.string : join;
+
+private void enable_logging(string[] log_categories)
+{
+    foreach (category; log_categories)
+        switch (category) {
+        case Category.db:
+            (cast(Category) category).enable();
+            break;
+
+        default:
+            string[] all_categories = [ Category.db ];
+            writeln(
+                "Available log categories: '", all_categories.join("' '"), "'"
+            );
+            throw new UnknownCategoryException(
+                "Unknown log category '" ~ category ~ "'"
+            );
+        }
+}
 
 int main(string[] args)
 {
@@ -39,8 +59,8 @@ int main(string[] args)
         ),
         CommandOption(
             "l", "log", "Additional logging.",
-            (values) { enable_log_categories(values); },
-            "categories", ["db"]
+            (categories) { enable_logging(categories); },
+            "categories", [ Category.db ]
         ),
         CommandOption(
             "v", "version", "Show version.",
@@ -84,6 +104,6 @@ int main(string[] args)
 
     setup.show();
 
-    writeln("\n", exit_message);
+    log("\n", exit_message);
     return exit_code;
 }
