@@ -7,11 +7,11 @@ module soulfind.defines;
 @safe:
 
 import std.datetime : minutes, msecs, seconds;
-import std.string : join, split;
+import std.string : replace;
 
 // Constants
 
-enum VERSION                     = __DATE__.split.join("-");
+enum VERSION                     = format_version;
 enum default_db_filename         = "soulfind.db";
 enum default_port                = 2242;
 enum default_max_users           = 100000;
@@ -113,3 +113,19 @@ bool        log_msg_out;
 bool        log_msg_rx;
 bool        log_msg_tx;
 bool[int]   log_msg_codes;
+
+
+// Version (YYYY-MM-DD)
+
+private string format_version() {
+    enum date = __DATE__.replace(" ", "0");
+    enum year = date[7 .. $];
+    static immutable months = [
+        "Jan": "01", "Feb": "02", "Mar": "03", "Apr": "04", "May": "05",
+        "Jun": "06", "Jul": "07", "Aug": "08", "Sep": "09", "Oct": "10",
+        "Nov": "11", "Dec": "12"
+    ];
+    enum month = months[date[0 .. 3]];
+    enum day = date[4 .. 6];
+    return year ~ "-" ~ month ~ "-" ~ day;
+}
