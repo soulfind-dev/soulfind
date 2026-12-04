@@ -6,7 +6,8 @@
 module soulfind.server;
 @safe:
 
-import soulfind.cli : CommandOption, parse_args, print_help, print_version;
+import soulfind.cli : CommandOption, parse_args, print_help, print_version,
+                      setup_console;
 import soulfind.defines : default_db_filename, exit_message, log_conn, log_db,
                           log_msg_codes, log_msg_in, log_msg_out, log_msg_rx,
                           log_msg_tx;
@@ -112,6 +113,8 @@ int run(string[] args)
             (_) { show_help = true; }
         )
     ];
+
+    setup_console();
 
     try {
         parse_args(args, options);

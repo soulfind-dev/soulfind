@@ -6,7 +6,8 @@
 module soulfind.setup;
 @safe:
 
-import soulfind.cli : CommandOption, parse_args, print_help, print_version;
+import soulfind.cli : CommandOption, parse_args, print_help, print_version,
+                      setup_console;
 import soulfind.defines : default_db_filename, exit_message, log_db;
 import soulfind.setup.setup : Setup;
 import std.conv : text;
@@ -72,6 +73,8 @@ int run(string[] args)
             (_) { show_help = true; }
         )
     ];
+
+    setup_console();
 
     try {
         parse_args(args, options);
