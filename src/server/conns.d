@@ -15,6 +15,7 @@ import soulfind.server.msghandler : MessageHandler;
 import soulfind.server.select : DefaultSelector, SelectEvent, Selector;
 import soulfind.server.server : Server;
 import soulfind.server.user : User;
+import soulfind.signal : running;
 import std.array : Appender;
 import std.bitmanip : Endian, nativeToLittleEndian, peek, read;
 import std.datetime : MonoTime, msecs;
@@ -57,11 +58,6 @@ final class UserConnections
         auto listen_sock = create_listen_sock(port);
         if (listen_sock is null)
             return false;
-
-        version (unittest)
-            enum running = true;
-        else
-            import soulfind.main : running;
 
         while (running) {
             const current_time = MonoTime.currTime;

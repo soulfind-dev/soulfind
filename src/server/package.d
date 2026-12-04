@@ -12,6 +12,7 @@ import soulfind.defines : default_db_filename, exit_message, log_conn, log_db,
                           log_msg_codes, log_msg_in, log_msg_out, log_msg_rx,
                           log_msg_tx;
 import soulfind.server.server : Server;
+import soulfind.signal : setup_signal_handler;
 import std.conv : ConvException, text, to;
 import std.stdio : writeln;
 import std.string : join;
@@ -81,7 +82,7 @@ private void enable_log_categories(string[] log_categories)
     }
 }
 
-int run(string[] args)
+int main(string[] args)
 {
     string  db_filename = default_db_filename;
     ushort  port;
@@ -116,6 +117,7 @@ int run(string[] args)
         )
     ];
 
+    setup_signal_handler();
     setup_console();
 
     try {

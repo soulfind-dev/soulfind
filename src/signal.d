@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 
-module soulfind.main;
+module soulfind.signal;
 @safe:
 
 // Shared variable due to Ctrl+C creating a new thread on Windows
 shared bool running = true;
 
 @trusted
-private void setup_signal_handler()
+void setup_signal_handler()
 {
     version (Posix) {
         import core.sys.posix.signal : sigaction, sigaction_t, SIGHUP, SIGINT,
@@ -38,14 +38,4 @@ private void setup_signal_handler()
         }
         SetConsoleCtrlHandler(&handle_ctrl, true);
     }
-}
-
-private int main(string[] args)
-{
-    version (Have_soulfind_server) import soulfind.server : run;
-    version (Have_soulfind_setup)  import soulfind.setup  : run;
-
-    setup_signal_handler();
-
-    return run(args);
 }

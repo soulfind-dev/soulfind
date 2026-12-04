@@ -24,7 +24,6 @@
         {
             "name": "default",
             "targetType": "none",
-            "mainSourceFile": "src/main.d",
             "dependencies": {
                 "soulfind:server": "*",
                 "soulfind:setup": "*"
@@ -36,7 +35,8 @@
             "libs-posix": ["sqlite3"],
             "libs-windows-x86": ["$PACKAGE_DIR/lib/winsqlite3-x86"],
             "libs-windows-x86_64": ["$PACKAGE_DIR/lib/winsqlite3-x64"],
-            "libs-windows-aarch64": ["$PACKAGE_DIR/lib/winsqlite3-arm64"]
+            "libs-windows-aarch64": ["$PACKAGE_DIR/lib/winsqlite3-arm64"],
+            "excludedSourceFiles": ["src/*/package.d"]
         }
     ],
     "subPackages": [

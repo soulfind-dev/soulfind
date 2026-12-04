@@ -10,6 +10,7 @@ import soulfind.cli : CommandOption, parse_args, print_help, print_version,
                       setup_console;
 import soulfind.defines : default_db_filename, exit_message, log_db;
 import soulfind.setup.setup : Setup;
+import soulfind.signal : setup_signal_handler;
 import std.conv : text;
 import std.stdio : writeln;
 import std.string : join;
@@ -37,7 +38,7 @@ private void enable_log_categories(string[] log_categories)
         enable_log_category(category);
 }
 
-int run(string[] args)
+int main(string[] args)
 {
     string  db_filename = default_db_filename;
     string  db_backup_filename;
@@ -74,6 +75,7 @@ int run(string[] args)
         )
     ];
 
+    setup_signal_handler();
     setup_console();
 
     try {
