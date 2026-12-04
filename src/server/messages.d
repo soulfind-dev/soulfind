@@ -225,7 +225,7 @@ abstract class UMessage
     private char[] hex() scope
     {
         // --log rx
-        auto output = new char[in_buf.length * 3];
+        auto output = new char[in_buf[].length * 3];
         foreach (i, ref c; in_buf) {
             auto j = i * 3;
             output[j++] = hexDigits[c >> 4];
@@ -1133,7 +1133,7 @@ abstract class SMessage
     char[] hex() scope
     {
         // --log tx
-        auto output = new char[out_buf.length * 3];
+        auto output = new char[out_buf[].length * 3];
         foreach (i, ref c; out_buf) {
             auto j = i * 3;
             output[j++] = hexDigits[c >> 4];
