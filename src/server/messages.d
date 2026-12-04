@@ -10,11 +10,10 @@ import soulfind.defines : blue, dim, Log, log_msg_codes, log_msg_in,
                           log_msg_rx, norm, red, RoomTicker;
 import soulfind.server.user : User;
 import std.array : Appender;
+import std.ascii : hexDigits;
 import std.bitmanip : Endian, nativeToLittleEndian, peek;
 import std.conv : text;
 import std.datetime : days, Duration, SysTime;
-import std.digest : toHexString;
-import std.range : chunks;
 import std.socket : InternetAddress;
 import std.stdio : writeln;
 import std.string : join;
@@ -224,9 +223,17 @@ abstract class UMessage
         return cls_name;
     }
 
-    private dchar[] hexadecimal() scope
+    private char[] hexadecimal() scope
     {
-        return toHexString(in_buf).chunks(2).join(" ");  // --log rx
+        // --log rx
+        auto output = new char[in_buf.length * 3];
+        foreach (i, ref c; in_buf) {
+            auto j = i * 3;
+            output[j++] = hexDigits[c >> 4];
+            output[j++] = hexDigits[c & 15];
+            output[j++] = ' ';
+        }
+        return output[0 .. $ - 1];
     }
 
     private bool has_unread_data() scope
@@ -1125,9 +1132,17 @@ abstract class SMessage
         return cls_name;
     }
 
-    dchar[] hexadecimal() scope
+    char[] hexadecimal() scope
     {
-        return toHexString(out_buf[]).chunks(2).join(" ");  // --log tx
+        // --log tx
+        auto output = new char[out_buf.length * 3];
+        foreach (i, ref c; out_buf) {
+            auto j = i * 3;
+            output[j++] = hexDigits[c >> 4];
+            output[j++] = hexDigits[c & 15];
+            output[j++] = ' ';
+        }
+        return output[0 .. $ - 1];
     }
 
     ubyte[] bytes() scope
