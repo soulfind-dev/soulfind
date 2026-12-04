@@ -859,6 +859,9 @@ final class Server
     void send_to_all(Log log = Log.all)(scope SMessage msg,
                                         bool[string] excluded_users = null)
     {
+        if (users.length == 0)
+            return;
+
         if (log != Log.disabled && log_msg_out && msg.code in log_msg_codes) {
             writeln(
                 "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
