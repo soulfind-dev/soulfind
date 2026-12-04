@@ -4,6 +4,22 @@
     "copyright": "Copyright © 2005-2026, Soulfind Contributors",
     "license": "GPL-3.0-or-later",
     "systemDependencies": "sqlite3",
+    "buildTypes": {
+        "release": {
+            "buildOptions": ["releaseMode", "optimize", "inline", "debugInfo"],
+            "dflags-linux": ["-L--no-export-dynamic"],
+            "dflags-gdc": ["-flto"],
+            "dflags-ldc": ["-flto=thin"]
+        },
+        "release-static": {
+            "buildOptions": ["releaseMode", "optimize", "inline", "debugInfo"],
+            "dflags-linux": ["-L--no-export-dynamic"],
+            "dflags-linux-gdc": ["-static"],
+            "dflags-linux-ldc": ["-static"],
+            "dflags-gdc": ["-flto"],
+            "dflags-ldc": ["-flto=thin"]
+        }
+    },
     "configurations": [
         {
             "name": "default",
@@ -12,28 +28,6 @@
             "dependencies": {
                 "soulfind:server": "*",
                 "soulfind:setup": "*"
-            }
-        },
-        {
-            "name": "release",
-            "targetType": "none",
-            "dependencies": {
-                "soulfind:server": {
-                    "version": "*",
-                    "dflags-linux": ["-L--no-export-dynamic"],
-                    "dflags-linux-gdc": ["-static"],
-                    "dflags-linux-ldc": ["-static"],
-                    "dflags-gdc": ["-flto"],
-                    "dflags-ldc": ["-flto=thin"]
-                },
-                "soulfind:setup": {
-                    "version": "*",
-                    "dflags-linux": ["-L--no-export-dynamic"],
-                    "dflags-linux-gdc": ["-static"],
-                    "dflags-linux-ldc": ["-static"],
-                    "dflags-gdc": ["-flto"],
-                    "dflags-ldc": ["-flto=thin"]
-                }
             }
         },
         {

@@ -145,19 +145,19 @@ jobs:
         if: startsWith(matrix.os, 'freebsd') || startsWith(matrix.os, 'openbsd')
         shell: cpa.sh {0}
         run: |
-          dub build -v --build=release-debug --config=release
+          dub build -v --build=release-static
           dub test
 
       - name: Build (Windows arm64)
         if: matrix.os == 'windows-arm64'
         run: |
           $vsPath = vswhere -property installationPath
-          cmd /c "`"$vsPath\Common7\Tools\VsDevCmd.bat`" -arch=arm64 -host_arch=x64 && dub build -v --build=release-debug --config=release --arch=aarch64-windows-msvc" && dub test
+          cmd /c "`"$vsPath\Common7\Tools\VsDevCmd.bat`" -arch=arm64 -host_arch=x64 && dub build -v --build=release-static --arch=aarch64-windows-msvc" && dub test
 
       - name: Build (Other)
         if: startsWith(matrix.os, 'linux') || startsWith(matrix.os, 'macos') || matrix.os == 'windows-x86_64'
         run: |
-          dub build -v --build=release-debug --config=release
+          dub build -v --build=release-static
           dub test
 
       - name: Sign binaries (macOS)

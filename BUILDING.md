@@ -39,7 +39,7 @@ To compile a release binary with optimal adjustments on supported platforms
 (Link Time Optimization, statically compiled), run:
 
 ```sh
-dub build --config=release
+dub build --build=release-static
 ```
 
 Once compiled, binaries are available in the `bin/` folder.
