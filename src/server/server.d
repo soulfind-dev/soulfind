@@ -11,8 +11,7 @@ import soulfind.defines : blue, default_port, dim, kick_duration,
                           max_chat_message_length, max_global_recommendations,
                           max_search_term_length, max_user_recommendations,
                           norm, red, RoomMemberType, RoomType,
-                          search_dist_interval, SearchFilterType,
-                          server_username;
+                          search_dist_interval, server_username;
 import soulfind.server.cmdhandler : CommandHandler;
 import soulfind.server.conns : UserConnection, UserConnections;
 import soulfind.server.log : Log, log_msg_codes, log_msg_out, log_msg_tx;
@@ -49,7 +48,6 @@ final class Server
     private PM[uint]                   pms;
     private Room[string]               rooms;
     private Appender!(QueuedSearch[])  queued_searches;
-    private string[]                   search_filters;
     private bool[string]               unsearchable_users;
 
 
@@ -156,28 +154,6 @@ final class Server
         }
         queued_searches.clear();
         last_search_dist = current_time;
-    }
-
-    void send_search_filters(string username)
-    {
-        auto user = get_user(username);
-        if (user is null)
-            return;
-
-        scope msg = new SExcludedSearchPhrases(search_filters);
-        user.send_message(msg);
-    }
-
-    void refresh_search_filters()
-    {
-        string[] new_filters;  // Satisfy the linter
-        new_filters = db.search_filters!(SearchFilterType.client);
-        if (new_filters == search_filters)
-            return;
-
-        search_filters = new_filters;
-        scope msg = new SExcludedSearchPhrases(search_filters);
-        send_to_all(msg);
     }
 
     void refresh_unsearchable_users()
