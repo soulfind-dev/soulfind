@@ -104,8 +104,7 @@ final class Room
                 "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
                 msg.code, ") to members in room ", blue, name, norm, "..."
             );
-            if (log != Log.redacted && log_msg_tx)
-                writeln(dim, msg.hexadecimal, norm);
+            if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
         }
 
         foreach (ref user; users)
@@ -206,8 +205,7 @@ final class GlobalRoom
                 "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
                 msg.code, ") to all ", users.length, " global room users..."
             );
-            if (log != Log.redacted && log_msg_tx)
-                writeln(dim, msg.hexadecimal, norm);
+            if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
         }
         foreach (ref user; users) user.send_message!(Log.disabled)(msg);
     }

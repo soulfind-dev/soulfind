@@ -238,8 +238,7 @@ final class UserConnection
                 "[MSG] Transmit -> ", blue, msg.name, norm, " (code ", code,
                 ") -> to user ", blue, target_username, norm
             );
-            if (log != Log.redacted && log_msg_tx)
-                writeln(dim, msg.hexadecimal, norm);
+            if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
         }
 
         if (msg_len > uint.max) {

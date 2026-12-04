@@ -210,8 +210,7 @@ abstract class UMessage
             "[MSG] Received <- ", blue, this.name, norm, " (code ", code,
             ") <- from user ", blue, in_username, norm
         );
-        if (log != Log.redacted && log_msg_rx)
-            writeln(dim, hexadecimal, norm);
+        if (log != Log.redacted && log_msg_rx) writeln(dim, hex, norm);
     }
 
     private string name() scope
@@ -223,7 +222,7 @@ abstract class UMessage
         return cls_name;
     }
 
-    private char[] hexadecimal() scope
+    private char[] hex() scope
     {
         // --log rx
         auto output = new char[in_buf.length * 3];
@@ -1104,8 +1103,7 @@ final class UUnknownMessage : UMessage
             " from user ", blue, in_username, norm, " with length ",
             in_buf.length
         );
-        if (log_msg_rx && code in log_msg_codes)
-            writeln(red, hexadecimal, norm);
+        if (log_msg_rx && code in log_msg_codes) writeln(red, hex, norm);
     }
 }
 
@@ -1132,7 +1130,7 @@ abstract class SMessage
         return cls_name;
     }
 
-    char[] hexadecimal() scope
+    char[] hex() scope
     {
         // --log tx
         auto output = new char[out_buf.length * 3];

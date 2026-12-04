@@ -814,7 +814,7 @@ final class Server
                 msg.code, ") to rooms joined by user ", blue, sender_username,
                 norm, "..."
             );
-            if (log_msg_tx) writeln(dim, msg.hexadecimal, norm);
+            if (log_msg_tx) writeln(dim, msg.hex, norm);
         }
 
         foreach (ref user; users)
@@ -864,8 +864,7 @@ final class Server
                 "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
                 msg.code, ") to all users..."
             );
-            if (log != Log.redacted && log_msg_tx)
-                writeln(dim, msg.hexadecimal, norm);
+            if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
         }
 
         foreach (ref user; users)
@@ -882,8 +881,7 @@ final class Server
                 msg.code, ") to users watching user ", blue, sender_username,
                 norm, "..."
             );
-            if (log != Log.redacted && log_msg_tx)
-                writeln(dim, msg.hexadecimal, norm);
+            if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
         }
 
         foreach (ref user; users)
