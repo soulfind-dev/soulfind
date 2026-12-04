@@ -6,7 +6,7 @@ module soulfind.server.conns;
 @safe:
 
 import soulfind.defines : blue, bold, conn_backlog_length, conn_buffer_size,
-                          dim, log_conn, log_msg_codes, log_msg_in,
+                          dim, Log, log_conn, log_msg_codes, log_msg_in,
                           log_msg_out, log_msg_tx, max_in_msg_size, norm, red,
                           user_check_interval, VERSION;
 import soulfind.pwhash : process_password_tasks;
@@ -22,13 +22,6 @@ import std.socket : InternetAddress, parseAddress, Socket, socket_t,
                     SocketAcceptException, SocketOption, SocketOptionLevel,
                     SocketOSException, SocketShutdown, TcpSocket, UdpSocket;
 import std.stdio : writeln;
-
-enum Logging : uint
-{
-    disabled  = 0,
-    all       = 1,
-    redacted  = 2
-}
 
 final class UserConnections
 {
@@ -231,21 +224,22 @@ final class UserConnection
         return true;
     }
 
-    void send_message(Logging log = Logging.all)(scope SMessage msg,
-                                                 string target_username)
+    void send_message(Log log = Log.all)(scope SMessage msg,
+                                         string target_username)
     {
         const code = msg.code;
         const msg_buf = msg.bytes;
         const msg_len = msg_buf.length;
         const offset = out_buf.length;
 
-        if (log == Logging.redacted) target_username = "[ redacted ]";
-        if (log != Logging.disabled && log_msg_out && code in log_msg_codes) {
+        if (log == Log.redacted) target_username = "[ redacted ]";
+        if (log != Log.disabled && log_msg_out && code in log_msg_codes) {
             writeln(
                 "[MSG] Transmit -> ", blue, msg.name, norm, " (code ", code,
                 ") -> to user ", blue, target_username, norm
             );
-            if (log_msg_tx) writeln(dim, msg.hexadecimal, norm);
+            if (log != Log.redacted && log_msg_tx)
+                writeln(dim, msg.hexadecimal, norm);
         }
 
         if (msg_len > uint.max) {

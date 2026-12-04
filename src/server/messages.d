@@ -6,8 +6,8 @@
 module soulfind.server.messages;
 @safe:
 
-import soulfind.defines : blue, dim, log_msg_codes, log_msg_in, log_msg_rx,
-                          norm, RoomTicker;
+import soulfind.defines : blue, dim, Log, log_msg_codes, log_msg_in,
+                          log_msg_rx, norm, RoomTicker;
 import soulfind.server.room : Room;
 import soulfind.server.user : User;
 import std.array : Appender, join;
@@ -197,17 +197,20 @@ class UMessage
     private size_t          offset;
     private const(ubyte)[]  in_buf;
 
-    this(const(ubyte)[] in_buf, string in_username = "[ unknown ]") scope
+    this(const(ubyte)[] in_buf, string in_username = null,
+         Log log = Log.all) scope
     {
         this.in_buf = in_buf;
         code = read!uint();
 
-        if (log_msg_in && code in log_msg_codes) {
+        if (log == Log.redacted) in_username = "[ redacted ]";
+        if (log != Log.disabled && log_msg_in && code in log_msg_codes) {
             writeln(
                 "[MSG] Received <- ", blue, this.name, norm, " (code ", code,
                 ") <- from user ", blue, in_username, norm
             );
-            if (log_msg_rx) writeln(dim, hexadecimal, norm);
+            if (log != Log.redacted && log_msg_rx)
+                writeln(dim, hexadecimal, norm);
         }
     }
 
@@ -289,7 +292,7 @@ final class ULogin : UMessage
 
     this(const(ubyte)[] in_buf) scope
     {
-        super(in_buf);
+        super(in_buf, null, Log.redacted);
 
         username = read!string();
         password = read!string();
@@ -394,7 +397,7 @@ final class USayChatroom : UMessage
 
     this(const(ubyte)[] in_buf, string in_username) scope
     {
-        super(in_buf, in_username);
+        super(in_buf, in_username, Log.redacted);
 
         room_name = read!string();
         message   = read!string();
@@ -455,7 +458,7 @@ final class UMessageUser : UMessage
 
     this(const(ubyte)[] in_buf, string in_username) scope
     {
-        super(in_buf, in_username);
+        super(in_buf, in_username, Log.redacted);
 
         username = read!string();
         message  = read!string();
@@ -468,7 +471,7 @@ final class UMessageAcked : UMessage
 
     this(const(ubyte)[] in_buf, string in_username) scope
     {
-        super(in_buf, in_username);
+        super(in_buf, in_username, Log.redacted);
 
         message_id = read!uint();
     }
@@ -980,7 +983,7 @@ final class UChangePassword : UMessage
 
     this(const(ubyte)[] in_buf, string in_username) scope
     {
-        super(in_buf, in_username);
+        super(in_buf, in_username, Log.redacted);
 
         password = read!string();
     }
@@ -1033,7 +1036,7 @@ final class UMessageUsers : UMessage
 
     this(const(ubyte)[] in_buf, string in_username) scope
     {
-        super(in_buf, in_username);
+        super(in_buf, in_username, Log.redacted);
 
         foreach (i; 0 .. read!uint()) usernames ~= read!string();
         message = read!string();

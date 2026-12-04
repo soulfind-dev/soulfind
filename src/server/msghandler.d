@@ -10,7 +10,6 @@ import soulfind.defines : blue, bold, log_msg_codes, log_msg_in, log_msg_rx,
                           norm, pbkdf2_iterations, red, RoomMemberType,
                           RoomType, server_username;
 import soulfind.pwhash : create_salt, hash_password_async;
-import soulfind.server.conns : Logging;
 import soulfind.server.messages;
 import soulfind.server.server : Server;
 import soulfind.server.user : User;
@@ -215,7 +214,7 @@ final class MessageHandler
                 user.address.port, msg.token, user.privileged,
                 user.obfuscation_type, user.obfuscated_port
             );
-            target_user.send_message!(Logging.redacted)(response_msg);
+            target_user.send_message(response_msg);
             break;
 
         case MessageUser:
@@ -231,8 +230,7 @@ final class MessageHandler
             break;
 
         case MessageAcked:
-            enum in_username = "[ redacted ]";
-            scope msg = new UMessageAcked(msg_buf, in_username);
+            scope msg = new UMessageAcked(msg_buf, user.username);
             if (!msg.is_valid)
                 break;
 
@@ -272,7 +270,7 @@ final class MessageHandler
             scope response_msg = new SSendConnectToken(
                 user.username, msg.token
             );
-            target_user.send_message!(Logging.redacted)(response_msg);
+            target_user.send_message(response_msg);
             break;
 
         case SharedFoldersFiles:
@@ -451,7 +449,7 @@ final class MessageHandler
             scope response_msg = new SPlaceInLineRequest(
                 user.username, msg.token
             );
-            target_user.send_message!(Logging.redacted)(response_msg);
+            target_user.send_message(response_msg);
             break;
 
         case RoomList:
@@ -777,7 +775,7 @@ final class MessageHandler
                 break;
 
             scope response_msg = new SCantConnectToPeer(msg.token);
-            target_user.send_message!(Logging.redacted)(response_msg);
+            target_user.send_message(response_msg);
             break;
 
         default:

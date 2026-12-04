@@ -6,16 +6,16 @@
 module soulfind.server.user;
 @safe:
 
-import soulfind.defines : blue, bold, login_timeout, max_interest_length,
-                          max_room_name_length, max_user_interests,
-                          max_username_length, norm,
+import soulfind.defines : blue, bold, Log, login_timeout,
+                          max_interest_length, max_room_name_length,
+                          max_user_interests, max_username_length, norm,
                           pbkdf2_iterations, red, RoomMemberType, RoomType,
                           server_username, speed_weight, user_check_interval,
                           UserStats, VERSION, wish_interval,
                           wish_interval_privileged;
 import soulfind.pwhash : cancel_password_task, create_salt,
                          hash_password_async, verify_password_async;
-import soulfind.server.conns : Logging, UserConnection;
+import soulfind.server.conns : UserConnection;
 import soulfind.server.messages;
 import soulfind.server.msghandler : MessageHandler;
 import soulfind.server.room : Room;
@@ -373,7 +373,7 @@ final class User
             server.db.usernames("privileges", Clock.currTime.toUnixTime)
         );
 
-        send_message(response_msg);
+        send_message!(Log.redacted)(response_msg);
         server.send_room_list(username);
         send_message(wish_interval_msg);
         send_message(privileged_users_msg);
@@ -390,7 +390,7 @@ final class User
             return;
 
         scope response_msg = new SChangePassword(password);
-        send_message(response_msg);
+        send_message!(Log.redacted)(response_msg);
     }
 
 
@@ -764,7 +764,7 @@ final class User
         disconnect();
     }
 
-    void send_message(Logging log = Logging.all)(scope SMessage msg)
+    void send_message(Log log = Log.all)(scope SMessage msg)
     {
         conn.send_message!log(msg, username);
     }

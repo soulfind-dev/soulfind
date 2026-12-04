@@ -8,14 +8,14 @@ module soulfind.server.server;
 
 import soulfind.db : Database;
 import soulfind.defines : blue, default_port, dim, kick_duration,
-                          log_msg_codes, log_msg_out, log_msg_tx,
+                          Log, log_msg_codes, log_msg_out, log_msg_tx,
                           max_chat_message_length, max_global_recommendations,
                           max_search_term_length, max_user_recommendations,
                           norm, red, RoomMemberType, RoomType,
                           search_dist_interval, SearchFilterType,
                           server_username;
 import soulfind.server.cmdhandler : CommandHandler;
-import soulfind.server.conns : Logging, UserConnection, UserConnections;
+import soulfind.server.conns : UserConnection, UserConnections;
 import soulfind.server.messages;
 import soulfind.server.pm : PM;
 import soulfind.server.room : GlobalRoom, Room;
@@ -259,7 +259,7 @@ final class Server
         scope msg = new SMessageUser(
             id, pm.time, pm.from_username, pm.message, new_message
         );
-        user.send_message!(Logging.redacted)(msg);
+        user.send_message!(Log.redacted)(msg);
     }
 
     void del_user_pms(string username, bool include_received = false)
@@ -822,7 +822,7 @@ final class Server
 
         foreach (ref user; users)
             if (user.joined_same_room(sender_username))
-                user.send_message!(Logging.disabled)(msg);
+                user.send_message!(Log.disabled)(msg);
     }
 
 
@@ -856,36 +856,40 @@ final class Server
         return users.length;
     }
 
-    void send_to_all(scope SMessage msg, bool[string] excluded_users = null)
+    void send_to_all(Log log = Log.all)(scope SMessage msg,
+                                        bool[string] excluded_users = null)
     {
-        if (log_msg_out && msg.code in log_msg_codes) {
+        if (log != Log.disabled && log_msg_out && msg.code in log_msg_codes) {
             writeln(
                 "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
                 msg.code, ") to all users..."
             );
-            if (log_msg_tx) writeln(dim, msg.hexadecimal, norm);
+            if (log != Log.redacted && log_msg_tx)
+                writeln(dim, msg.hexadecimal, norm);
         }
 
         foreach (ref user; users)
             if (user.username !in excluded_users)
-                user.send_message!(Logging.disabled)(msg);
+                user.send_message!(Log.disabled)(msg);
     }
 
-    void send_to_watching(string sender_username, scope SMessage msg)
+    void send_to_watching(Log log = Log.all)(string sender_username,
+                                             scope SMessage msg)
     {
-        if (log_msg_out && msg.code in log_msg_codes) {
+        if (log != Log.disabled && log_msg_out && msg.code in log_msg_codes) {
             writeln(
                 "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
                 msg.code, ") to users watching user ", blue, sender_username,
                 norm, "..."
             );
-            if (log_msg_tx) writeln(dim, msg.hexadecimal, norm);
+            if (log != Log.redacted && log_msg_tx)
+                writeln(dim, msg.hexadecimal, norm);
         }
 
         foreach (ref user; users)
             if (user.is_watching(sender_username)
                     || user.joined_same_room(sender_username))
-                user.send_message!(Logging.disabled)(msg);
+                user.send_message!(Log.disabled)(msg);
     }
 
     void handle_command(string sender_username, string args)

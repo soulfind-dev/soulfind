@@ -99,6 +99,13 @@ enum red                         = "\033[01;91m";    // foreground red
 
 // Logging
 
+enum Log : uint
+{
+    disabled  = 0,
+    all       = 1,
+    redacted  = 2
+}
+
 bool        log_conn;
 bool        log_db;
 bool        log_msg_in;

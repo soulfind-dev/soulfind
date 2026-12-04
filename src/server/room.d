@@ -7,10 +7,10 @@ module soulfind.server.room;
 @safe:
 
 import soulfind.db : Database;
-import soulfind.defines : blue, dim, log_msg_codes, log_msg_out, log_msg_tx,
-                          max_chat_message_length, max_room_ticker_length,
-                          norm, RoomMemberType, RoomTicker, RoomType;
-import soulfind.server.conns : Logging;
+import soulfind.defines : blue, dim, Log, log_msg_codes, log_msg_out,
+                          log_msg_tx, max_chat_message_length,
+                          max_room_ticker_length, norm, RoomMemberType,
+                          RoomTicker, RoomType;
 import soulfind.server.messages;
 import soulfind.server.user : User;
 import std.datetime.systime : Clock, SysTime;
@@ -97,19 +97,21 @@ final class Room
         return users.length;
     }
 
-    void send_to_all(scope SMessage msg, bool[string] excluded_users = null)
+    void send_to_all(Log log = Log.all)(scope SMessage msg,
+                                        bool[string] excluded_users = null)
     {
-        if (log_msg_out && msg.code in log_msg_codes) {
+        if (log != Log.disabled && log_msg_out && msg.code in log_msg_codes) {
             writeln(
                 "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
                 msg.code, ") to members in room ", blue, name, norm, "..."
             );
-            if (log_msg_tx) writeln(dim, msg.hexadecimal, norm);
+            if (log != Log.redacted && log_msg_tx)
+                writeln(dim, msg.hexadecimal, norm);
         }
 
         foreach (ref user; users)
             if (user.username !in excluded_users)
-                user.send_message!(Logging.disabled)(msg);
+                user.send_message!(Log.disabled)(msg);
     }
 
 
@@ -127,7 +129,7 @@ final class Room
             return;
 
         scope msg = new SSayChatroom(name, username, message);
-        send_to_all(msg);
+        send_to_all!(Log.redacted)(msg);
         global_room.say(name, username, message);
     }
 
@@ -195,21 +197,25 @@ final class GlobalRoom
         return (username in users) ? true : false;
     }
 
-    void send_to_all(scope SMessage msg)
+    void send_to_all(Log log = Log.all)(scope SMessage msg)
     {
-        if (log_msg_out && msg.code in log_msg_codes && users.length > 0) {
+        if (users.length == 0)
+            return;
+
+        if (log != Log.disabled && log_msg_out && msg.code in log_msg_codes) {
             writeln(
                 "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
                 msg.code, ") to all ", users.length, " global room users..."
             );
-            if (log_msg_tx) writeln(dim, msg.hexadecimal, norm);
+            if (log != Log.redacted && log_msg_tx)
+                writeln(dim, msg.hexadecimal, norm);
         }
-        foreach (ref user; users) user.send_message!(Logging.disabled)(msg);
+        foreach (ref user; users) user.send_message!(Log.disabled)(msg);
     }
 
     void say(string room_name, string username, string message)
     {
         scope msg = new SGlobalRoomMessage(room_name, username, message);
-        send_to_all(msg);
+        send_to_all!(Log.redacted)(msg);
     }
 }
