@@ -8,7 +8,6 @@ module soulfind.server.messages;
 
 import soulfind.defines : blue, dim, Log, log_msg_codes, log_msg_in,
                           log_msg_rx, norm, RoomTicker;
-import soulfind.server.room : Room;
 import soulfind.server.user : User;
 import std.array : Appender, join;
 import std.bitmanip : Endian, nativeToLittleEndian, peek;
