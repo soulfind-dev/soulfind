@@ -6,8 +6,9 @@ module soulfind.tests.pwhash2;
 @safe:
 
 import soulfind.pwhash;
+import std.ascii : isHexDigit;
 import std.conv : text;
-import std.digest : isHexString, secureEqual;
+import std.digest : secureEqual;
 
 /// Short password, fewer iterations
 @safe unittest
@@ -75,7 +76,7 @@ import std.digest : isHexString, secureEqual;
     const salt = create_salt();
 
     assert(salt.length == 32, "Invalid salt length");
-    assert(salt.isHexString, "Invalid salt");
+    foreach (ref c; salt) assert(c.isHexDigit, "Invalid salt");
 }
 
 /// Salt uniqueness
