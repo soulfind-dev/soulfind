@@ -85,6 +85,9 @@ final class Server
         if (search_term.length > max_search_term_length)
             return;
 
+        if (username in unsearchable_users)
+            return;
+
         if (db.is_search_term_filtered(search_term))
             return;
 
@@ -99,7 +102,8 @@ final class Server
         if (search_term.length > max_search_term_length)
             return;
 
-        if (to_username in unsearchable_users)
+        if (from_username in unsearchable_users
+                || to_username in unsearchable_users)
             return;
 
         auto user = get_user(to_username);
@@ -118,6 +122,9 @@ final class Server
                            string room_name)
     {
         if (search_term.length > max_search_term_length)
+            return;
+
+        if (username in unsearchable_users)
             return;
 
         auto room = get_room(room_name);
