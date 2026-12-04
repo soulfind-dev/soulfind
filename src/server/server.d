@@ -142,15 +142,17 @@ final class Server
 
         // Batch outgoing messages to reduce bandwidth overhead of TCP packets
         foreach (ref search; queued_searches) {
+            scope msg = search.msg;
+
             if (search.to_user !is null) {
-                search.to_user.send_message(search.msg);
+                search.to_user.send_message(msg);
                 continue;
             }
             if (search.to_room !is null) {
-                search.to_room.send_to_all(search.msg, unsearchable_users);
+                search.to_room.send_to_all(msg, unsearchable_users);
                 continue;
             }
-            send_to_all(search.msg, unsearchable_users);
+            send_to_all(msg, unsearchable_users);
         }
         queued_searches.clear();
         last_search_dist = current_time;
