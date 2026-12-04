@@ -8,80 +8,13 @@ module soulfind.server;
 
 import soulfind.cli : CommandOption, parse_args, print_help, print_version,
                       setup_console;
-import soulfind.defines : default_db_filename, exit_message, log_conn, log_db,
-                          log_msg_codes, log_msg_in, log_msg_out, log_msg_rx,
-                          log_msg_tx;
+import soulfind.defines : default_db_filename, exit_message;
 import soulfind.server.conns : increase_fd_limit;
+import soulfind.server.log : enable_log_categories;
 import soulfind.server.server : Server;
 import soulfind.signal : setup_signal_handler;
-import std.conv : ConvException, text, to;
+import std.conv : text, to;
 import std.stdio : writeln;
-import std.string : join;
-
-static all_log_categories = ["conn", "db", "msg", "r", "rx", "t", "tx"];
-
-private void enable_log_category(string category)
-{
-    switch (category) {
-    case "conn":
-        log_conn = true;
-        break;
-
-    case "db":
-        log_db = true;
-        break;
-
-    case "msg":
-        log_msg_in = log_msg_out = true;
-        break;
-
-    case "r":
-        log_msg_in = true;
-        break;
-
-    case "rx":
-        log_msg_in = log_msg_rx = true;
-        break;
-
-    case "t":
-        log_msg_out = true;
-        break;
-
-    case "tx":
-        log_msg_out = log_msg_tx = true;
-        break;
-
-    default:
-        try {
-            uint msg_code = category.to!uint;
-            log_msg_codes[msg_code] = true;
-            break;
-        }
-        catch (ConvException) {}
-
-        writeln(
-            "Available log categories: '", all_log_categories.join("' '"),
-            "' '", uint.min, "'..'", uint.max, "'"
-        );
-        throw new Exception("Unknown log category '" ~ category ~ "'");
-    }
-}
-
-private void enable_log_categories(string[] log_categories)
-{
-    foreach (category; log_categories)
-        enable_log_category(category);
-
-    if (log_msg_codes.length > 0 && !log_msg_in && !log_msg_out)
-        enable_log_category("msg");
-
-    if (log_msg_codes.length == 0 && (log_msg_in || log_msg_out)) {
-        foreach (code; 1 .. 161) log_msg_codes[code] = true;
-        foreach (code; 1001 .. 1004) log_msg_codes[code] = true;
-        writeln("[MSG] Logging all ", log_msg_codes.length, " codes",
-                " (no message code number filters were specified)");
-    }
-}
 
 int main(string[] args)
 {

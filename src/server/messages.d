@@ -6,8 +6,8 @@
 module soulfind.server.messages;
 @safe:
 
-import soulfind.defines : blue, dim, Log, log_msg_codes, log_msg_in,
-                          log_msg_rx, norm, red, RoomTicker;
+import soulfind.defines : blue, dim, norm, red, RoomTicker;
+import soulfind.server.log : Log, log_msg_codes, log_msg_in, log_msg_rx;
 import soulfind.server.user : User;
 import std.array : Appender;
 import std.ascii : hexDigits;

@@ -8,7 +8,6 @@ module soulfind.server.server;
 
 import soulfind.db : Database;
 import soulfind.defines : blue, default_port, dim, kick_duration,
-                          Log, log_msg_codes, log_msg_out, log_msg_tx,
                           max_chat_message_length, max_global_recommendations,
                           max_search_term_length, max_user_recommendations,
                           norm, red, RoomMemberType, RoomType,
@@ -16,6 +15,7 @@ import soulfind.defines : blue, default_port, dim, kick_duration,
                           server_username;
 import soulfind.server.cmdhandler : CommandHandler;
 import soulfind.server.conns : UserConnection, UserConnections;
+import soulfind.server.log : Log, log_msg_codes, log_msg_out, log_msg_tx;
 import soulfind.server.messages;
 import soulfind.server.pm : PM;
 import soulfind.server.room : GlobalRoom, Room;

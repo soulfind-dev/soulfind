@@ -6,10 +6,11 @@ module soulfind.server.conns;
 @safe:
 
 import soulfind.defines : blue, bold, conn_backlog_length, conn_buffer_size,
-                          dim, Log, log_conn, log_msg_codes, log_msg_in,
-                          log_msg_out, log_msg_tx, max_in_msg_size, norm, red,
+                          dim, max_in_msg_size, norm, red,
                           user_check_interval, VERSION;
 import soulfind.pwhash : process_password_tasks;
+import soulfind.server.log : Log, log_conn, log_msg_codes, log_msg_in,
+                             log_msg_out, log_msg_tx;
 import soulfind.server.messages : SMessage;
 import soulfind.server.msghandler : MessageHandler;
 import soulfind.server.select : DefaultSelector, SelectEvent, Selector;

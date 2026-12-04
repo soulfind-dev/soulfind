@@ -7,10 +7,10 @@ module soulfind.server.room;
 @safe:
 
 import soulfind.db : Database;
-import soulfind.defines : blue, dim, Log, log_msg_codes, log_msg_out,
-                          log_msg_tx, max_chat_message_length,
+import soulfind.defines : blue, dim, max_chat_message_length,
                           max_room_ticker_length, norm, RoomMemberType,
                           RoomTicker, RoomType;
+import soulfind.server.log : Log, log_msg_codes, log_msg_out, log_msg_tx;
 import soulfind.server.messages;
 import soulfind.server.user : User;
 import std.stdio : writeln;
