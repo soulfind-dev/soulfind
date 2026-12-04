@@ -190,7 +190,7 @@ enum DistribSearch                  = 3;
 
 // Incoming Messages
 
-class UMessage
+abstract class UMessage
 {
     const uint              code;
     bool                    is_valid = true;
@@ -1105,7 +1105,7 @@ final class UUnknownMessage : UMessage
 
 // Outgoing Messages
 
-class SMessage
+abstract class SMessage
 {
     const uint                  code;
     private Appender!(ubyte[])  out_buf;

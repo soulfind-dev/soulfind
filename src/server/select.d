@@ -27,7 +27,7 @@ struct ReadyFD
     SelectEvent  events;
 }
 
-class Selector
+abstract class Selector
 {
     private const Duration         timeout;
     private SelectEvent[socket_t]  fd_events;
@@ -38,9 +38,9 @@ class Selector
         this.timeout = timeout;
     }
 
-    abstract void register(socket_t fd, SelectEvent events);
-    abstract void unregister(socket_t fd, SelectEvent events);
-    abstract ReadyFD[] select();
+    void register(socket_t fd, SelectEvent events);
+    void unregister(socket_t fd, SelectEvent events);
+    ReadyFD[] select();
 }
 
 version (epoll) final class EpollSelector : Selector
