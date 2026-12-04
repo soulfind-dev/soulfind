@@ -12,11 +12,11 @@ import soulfind.defines : blue, default_max_users, default_motd, default_port,
                           SearchFilterType, UserStats;
 import std.array : Appender;
 import std.conv : ConvException, text, to;
-import std.datetime : Clock, days, Duration, SysTime, UTC;
+import std.datetime : Clock, Duration, SysTime, UTC;
 import std.file : exists, remove, rename;
 import std.path : absolutePath, buildNormalizedPath;
 import std.stdio : writeln;
-import std.string : fromStringz, join, replace, toStringz;
+import std.string : fromStringz, join, toStringz;
 
 extern (C) {
     // Manual definitions due to etc.c.sqlite3 bindings being out of date, or

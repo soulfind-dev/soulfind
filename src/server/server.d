@@ -23,7 +23,7 @@ import soulfind.server.user : User;
 import std.algorithm : sort;
 import std.array : Appender;
 import std.conv : text;
-import std.datetime : Clock, ClockType, MonoTime, msecs, SysTime, UTC;
+import std.datetime : Clock, ClockType, MonoTime, SysTime, UTC;
 import std.random : unpredictableSeed;
 import std.stdio : writeln;
 

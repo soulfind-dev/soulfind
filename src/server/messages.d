@@ -10,7 +10,7 @@ import soulfind.defines : blue, dim, Log, log_msg_codes, log_msg_in,
                           log_msg_rx, norm, RoomTicker;
 import soulfind.server.room : Room;
 import soulfind.server.user : User;
-import std.array : Appender, join;
+import std.array : Appender;
 import std.bitmanip : Endian, nativeToLittleEndian, peek;
 import std.conv : text;
 import std.datetime : days, Duration, SysTime;
@@ -18,6 +18,7 @@ import std.digest : toHexString;
 import std.range : chunks;
 import std.socket : InternetAddress;
 import std.stdio : writeln;
+import std.string : join;
 import std.utf : UTFException, validate;
 
 // Constants

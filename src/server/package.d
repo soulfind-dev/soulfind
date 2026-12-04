@@ -12,9 +12,9 @@ import soulfind.defines : default_db_filename, exit_message, log_conn, log_db,
                           log_msg_codes, log_msg_in, log_msg_out, log_msg_rx,
                           log_msg_tx;
 import soulfind.server.server : Server;
-import std.conv : text, to;
+import std.conv : ConvException, text, to;
 import std.stdio : writeln;
-import std.string : isNumeric, join;
+import std.string : join;
 
 static all_log_categories = ["conn", "db", "msg", "r", "rx", "t", "tx"];
 
@@ -50,11 +50,13 @@ private void enable_log_category(string category)
         break;
 
     default:
-        if (isNumeric(category)) {
+        try {
             uint msg_code = category.to!uint;
             log_msg_codes[msg_code] = true;
             break;
         }
+        catch (ConvException) {}
+
         writeln(
             "Available log categories: '", all_log_categories.join("' '"),
             "' '", uint.min, "'..'", uint.max, "'"

@@ -6,16 +6,14 @@
 module soulfind.server.msghandler;
 @safe:
 
-import soulfind.defines : blue, bold, log_msg_codes, log_msg_in, log_msg_rx,
-                          norm, pbkdf2_iterations, red, RoomMemberType,
-                          RoomType, server_username;
+import soulfind.defines : blue, log_msg_codes, log_msg_in, log_msg_rx, norm,
+                          pbkdf2_iterations, red, RoomType, server_username;
 import soulfind.pwhash : create_salt, hash_password_async;
 import soulfind.server.messages;
 import soulfind.server.server : Server;
 import soulfind.server.user : User;
 import std.array : Appender;
-import std.conv : text;
-import std.datetime : Clock, seconds, SysTime;
+import std.datetime : Clock, seconds;
 import std.digest : toHexString;
 import std.range : chunks;
 import std.socket : InternetAddress;

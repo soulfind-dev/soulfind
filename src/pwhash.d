@@ -6,7 +6,7 @@ module soulfind.pwhash;
 @safe:
 
 import core.atomic : atomicLoad, atomicStore;
-import std.algorithm.iteration : splitter;
+import std.algorithm : splitter;
 import std.array : Appender;
 import std.bitmanip : nativeToBigEndian;
 import std.conv : ConvException, text, to;

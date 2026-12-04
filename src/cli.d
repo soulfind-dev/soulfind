@@ -7,7 +7,6 @@ module soulfind.cli;
 
 import soulfind.defines : VERSION;
 import std.array : Appender;
-import std.compiler : name, version_major, version_minor;
 import std.stdio : writeln;
 import std.string : startsWith;
 
@@ -156,8 +155,8 @@ void print_help(string description, CommandOption[] options)
 void print_version()
 {
     writeln(
-        "Soulfind ", VERSION, " (compiled with ", name, " ", version_major,
-        ".", version_minor, ")"
+        "Soulfind ", VERSION, " (compiled with ", __VENDOR__, " ",
+        __VERSION__ / 1000, ".", __VERSION__ % 1000, ")"
     );
 }
 

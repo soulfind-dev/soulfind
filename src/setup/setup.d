@@ -12,7 +12,6 @@ import soulfind.defines : blue, bold, default_max_users, default_motd,
                           RoomMemberType, RoomType, SearchFilterType, VERSION;
 import soulfind.pwhash : create_salt, hash_password;
 import std.array : Appender;
-import std.compiler : name, version_major, version_minor;
 import std.conv : ConvException, text, to;
 import std.datetime : Clock, days, Duration, SysTime;
 import std.stdio : readln, StdioException, stdout, write, writeln;
@@ -904,8 +903,8 @@ final class Setup
     {
         writeln(
             "\n", red, "\&hearts;", norm, " ", bold, "Soulfind ", VERSION,
-            norm, "\n\tCompiled with ", name, " ",
-            version_major, ".", version_minor,
+            norm, "\n\tCompiled with ", __VENDOR__, " ", __VERSION__ / 1000,
+            ".", __VERSION__ % 1000,
             "\n\tUsing SQLite ", db.sqlite_version
         );
         main_menu();

@@ -13,7 +13,6 @@ import soulfind.defines : blue, dim, Log, log_msg_codes, log_msg_out,
                           RoomTicker, RoomType;
 import soulfind.server.messages;
 import soulfind.server.user : User;
-import std.datetime.systime : Clock, SysTime;
 import std.stdio : writeln;
 
 final class Room

@@ -18,9 +18,9 @@ import soulfind.server.user : User;
 import std.array : Appender;
 import std.bitmanip : Endian, nativeToLittleEndian, peek, read;
 import std.datetime : MonoTime, msecs;
-import std.socket : InternetAddress, parseAddress, Socket, socket_t,
-                    SocketAcceptException, SocketOption, SocketOptionLevel,
-                    SocketOSException, SocketShutdown, TcpSocket, UdpSocket;
+import std.socket : InternetAddress, Socket, socket_t, SocketAcceptException,
+                    SocketOption, SocketOptionLevel, SocketOSException,
+                    SocketShutdown, TcpSocket, UdpSocket;
 import std.stdio : writeln;
 
 final class UserConnections
