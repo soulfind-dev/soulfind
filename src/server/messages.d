@@ -7,8 +7,7 @@ module soulfind.server.messages;
 @safe:
 
 import soulfind.defines : blue, dim, Log, log_msg_codes, log_msg_in,
-                          log_msg_rx, norm, RoomTicker;
-import soulfind.server.room : Room;
+                          log_msg_rx, norm, red, RoomTicker;
 import soulfind.server.user : User;
 import std.array : Appender;
 import std.bitmanip : Endian, nativeToLittleEndian, peek;
@@ -204,15 +203,16 @@ class UMessage
         this.in_buf = in_buf;
         code = read!uint();
 
+        if (log == Log.disabled || !log_msg_in || code !in log_msg_codes)
+            return;
+
         if (log == Log.redacted) in_username = "[ redacted ]";
-        if (log != Log.disabled && log_msg_in && code in log_msg_codes) {
-            writeln(
-                "[MSG] Received <- ", blue, this.name, norm, " (code ", code,
-                ") <- from user ", blue, in_username, norm
-            );
-            if (log != Log.redacted && log_msg_rx)
-                writeln(dim, hexadecimal, norm);
-        }
+        writeln(
+            "[MSG] Received <- ", blue, this.name, norm, " (code ", code,
+            ") <- from user ", blue, in_username, norm
+        );
+        if (log != Log.redacted && log_msg_rx)
+            writeln(dim, hexadecimal, norm);
     }
 
     private string name() scope
@@ -1083,6 +1083,22 @@ final class UCantConnectToPeer : UMessage
 
         token    = read!uint();
         username = read!string();
+    }
+}
+
+final class UUnknownMessage : UMessage
+{
+    this(const(ubyte)[] in_buf, string in_username) scope
+    {
+        super(in_buf, in_username, Log.disabled);
+
+        writeln(
+            "[MSG] Unimplemented message code ", red, code, norm,
+            " from user ", blue, in_username, norm, " with length ",
+            in_buf.length
+        );
+        if (log_msg_rx && code in log_msg_codes)
+            writeln(red, hexadecimal, norm);
     }
 }
 
