@@ -13,13 +13,14 @@ import soulfind.pwhash : create_salt, hash_password_async;
 import soulfind.server.messages;
 import soulfind.server.server : Server;
 import soulfind.server.user : User;
-import std.array : array, join;
+import std.array : Appender;
 import std.conv : text;
 import std.datetime : Clock, seconds, SysTime;
 import std.digest : toHexString;
 import std.range : chunks;
 import std.socket : InternetAddress;
 import std.stdio : writeln;
+import std.string : join;
 
 final class MessageHandler
 {
@@ -423,16 +424,16 @@ final class MessageHandler
                 break;
 
             auto target_user = server.get_user(msg.username);
-            string[] user_liked_items;
-            string[] user_hated_items;
+            Appender!(string[]) liked_items;
+            Appender!(string[]) hated_items;
 
             if (target_user !is null) {
-                user_liked_items = target_user.liked_item_names.array;
-                user_hated_items = target_user.hated_item_names.array;
+                foreach (ref itm; target_user.liked_items) liked_items ~= itm;
+                foreach (ref itm; target_user.hated_items) hated_items ~= itm;
             }
 
             scope response_msg = new SUserInterests(
-                msg.username, user_liked_items, user_hated_items
+                msg.username, liked_items[], hated_items[]
             );
             user.send_message(response_msg);
             break;

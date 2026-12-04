@@ -548,8 +548,8 @@ final class CommandHandler
             listening_port = user.address.port;
             obfuscated_port = user.obfuscated_port;
             watched_users = user.num_watched_users;
-            liked_items = user.liked_item_names.join(", ");
-            hated_items = user.hated_item_names.join(", ");
+            liked_items = user.liked_items.join(", ");
+            hated_items = user.hated_items.join(", ");
             joined_rooms = user.joined_room_names!(RoomType._public)
                 .join(", ");
 
@@ -667,11 +667,11 @@ final class CommandHandler
         );
 
         const liked_items = text(
-            quot, user.liked_item_names.join(j_quot), quot
+            quot, user.liked_items.join(j_quot), quot
         ).replace(d_quot, "");
 
         const hated_items = text(
-            quot, user.hated_item_names.join(j_quot), quot
+            quot, user.hated_items.join(j_quot), quot
         ).replace(d_quot, "");
 
         const joined_rooms = text(

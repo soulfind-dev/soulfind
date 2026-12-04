@@ -56,8 +56,8 @@ final class User
     private MonoTime        last_state_refresh;
     private bool            disconnecting;
 
-    private bool[string]    liked_items;
-    private bool[string]    hated_items;
+    private bool[string]    liked;
+    private bool[string]    hated;
     private Room[string]    joined_rooms;
     private bool[string]    watched_users;
 
@@ -533,56 +533,56 @@ final class User
 
     void add_liked_item(string item)
     {
-        if (liked_items.length >= max_user_interests)
+        if (liked.length >= max_user_interests)
             return;
 
         if (item.length == 0 || item.length > max_interest_length)
             return;
 
         item = item.toLower;
-        if (!likes(item)) liked_items[item] = true;
+        if (!likes(item)) liked[item] = true;
     }
 
     void del_liked_item(string item)
     {
-        liked_items.remove(item.toLower);
+        liked.remove(item.toLower);
     }
 
     void add_hated_item(string item)
     {
-        if (hated_items.length >= max_user_interests)
+        if (hated.length >= max_user_interests)
             return;
 
         if (item.length == 0 || item.length > max_interest_length)
             return;
 
         item = item.toLower;
-        if (!hates(item)) hated_items[item] = true;
+        if (!hates(item)) hated[item] = true;
     }
 
     void del_hated_item(string item)
     {
-        hated_items.remove(item.toLower);
+        hated.remove(item.toLower);
     }
 
     bool likes(string item)
     {
-        return item in liked_items ? true : false;
+        return item in liked ? true : false;
     }
 
     bool hates(string item)
     {
-        return item in hated_items ? true : false;
+        return item in hated ? true : false;
     }
 
-    const liked_item_names()
+    const liked_items()
     {
-        return liked_items.byKey;
+        return liked.byKey;
     }
 
-    const hated_item_names()
+    const hated_items()
     {
-        return hated_items.byKey;
+        return hated.byKey;
     }
 
 

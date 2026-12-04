@@ -1495,17 +1495,17 @@ final class SGlobalRecommendations : SMessage
 
 final class SUserInterests : SMessage
 {
-    this(string user, string[] likes, string[] hates) scope
+    this(string user, string[] liked_items, string[] hated_items) scope
     {
         super(UserInterests);
 
         write!string(user);
 
-        write!uint(cast(uint) likes.length);
-        foreach (ref item; likes) write!string(item);
+        write!uint(cast(uint) liked_items.length);
+        foreach (ref item; liked_items) write!string(item);
 
-        write!uint(cast(uint) hates.length);
-        foreach (ref item; hates) write!string(item);
+        write!uint(cast(uint) hated_items.length);
+        foreach (ref item; hated_items) write!string(item);
     }
 }
 

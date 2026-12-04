@@ -280,8 +280,8 @@ final class Server
     {
         int[string] recommendations;
         foreach (ref user; users) {
-            foreach (ref item; user.liked_item_names) recommendations[item]++;
-            foreach (ref item; user.hated_item_names) recommendations[item]--;
+            foreach (ref item; user.liked_items) recommendations[item]++;
+            foreach (ref item; user.hated_items) recommendations[item]--;
         }
         return LimitedRecommendations(
             filter_recommendations(
@@ -300,19 +300,17 @@ final class Server
             return LimitedRecommendations();
 
         int[string] recommendations;
-        auto liked_item_names = user.liked_item_names;
-        auto hated_item_names = user.hated_item_names;
 
         foreach (ref other_user; users) {
             if (other_user.username == username)
                 continue;
 
             int rating;
-            foreach (ref item; liked_item_names) {
+            foreach (ref item; user.liked_items) {
                 if (other_user.likes(item)) rating++;
                 if (other_user.hates(item)) rating--;
             }
-            foreach (ref item; hated_item_names) {
+            foreach (ref item; user.hated_items) {
                 if (other_user.hates(item)) rating++;
                 if (other_user.likes(item)) rating--;
             }
@@ -320,11 +318,11 @@ final class Server
             if (rating == 0)
                 continue;
 
-            foreach (ref item; other_user.liked_item_names)
+            foreach (ref item; other_user.liked_items)
                 if (!user.likes(item) && !user.hates(item))
                     recommendations[item] += rating;
 
-            foreach (ref item; other_user.hated_item_names)
+            foreach (ref item; other_user.hated_items)
                 if (!user.likes(item) && !user.hates(item))
                     recommendations[item] -= rating;
         }
@@ -349,11 +347,11 @@ final class Server
             if (rating == 0)
                 continue;
 
-            foreach (ref recommendation; user.liked_item_names)
+            foreach (ref recommendation; user.liked_items)
                 if (recommendation != item)
                     recommendations[recommendation] += rating;
 
-            foreach (ref recommendation; user.hated_item_names)
+            foreach (ref recommendation; user.hated_items)
                 if (recommendation != item)
                     recommendations[recommendation] -= rating;
         }
@@ -367,19 +365,16 @@ final class Server
         if (user is null)
             return usernames[];
 
-        auto liked_item_names = user.liked_item_names;
-        auto hated_item_names = user.hated_item_names;
-
         foreach (ref other_user; users) {
             if (other_user.username == username)
                 continue;
 
             int rating;
-            foreach (ref item; liked_item_names) {
+            foreach (ref item; user.liked_items) {
                 if (other_user.likes(item)) rating++;
                 if (other_user.hates(item)) rating--;
             }
-            foreach (ref item; hated_item_names) {
+            foreach (ref item; user.hated_items) {
                 if (other_user.hates(item)) rating++;
                 if (other_user.likes(item)) rating--;
             }
