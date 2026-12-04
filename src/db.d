@@ -1376,7 +1376,7 @@ final class Database
     @trusted
     string sqlite_version()
     {
-        return sqlite3_libversion.fromStringz.idup;
+        return sqlite3_libversion.fromStringz;
     }
 
     @trusted

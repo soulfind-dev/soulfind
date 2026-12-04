@@ -360,9 +360,9 @@ final class User
         server.add_user(this);
         watch(username);
 
-        const checksum = digest!MD5(password)
-            .toHexString!(LetterCase.lower)
-            .idup;
+        const checksum = toHexString!(LetterCase.lower)(
+            cast(ubyte[]) digest!MD5(password)
+        );
         scope response_msg = new SLoginAccepted(
             motd, address.addr, checksum, supporter
         );
