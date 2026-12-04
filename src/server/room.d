@@ -10,10 +10,9 @@ import soulfind.db : Database;
 import soulfind.defines : blue, dim, max_chat_message_length,
                           max_room_ticker_length, norm, RoomMemberType,
                           RoomTicker, RoomType;
-import soulfind.server.log : Log, log_msg_codes, log_msg_out, log_msg_tx;
+import soulfind.log : Category, Log, log, logged;
 import soulfind.server.messages;
 import soulfind.server.user : User;
-import std.stdio : writeln;
 
 final class Room
 {
@@ -96,15 +95,15 @@ final class Room
         return users.length;
     }
 
-    void send_to_all(Log log = Log.all)(scope SMessage msg,
-                                        bool[string] excluded_users = null)
+    void send_to_all(Log logging = Log.all)(scope SMessage msg,
+                                            bool[string] excluded_users = null)
     {
-        if (log != Log.disabled && log_msg_out && msg.code in log_msg_codes) {
-            writeln(
-                "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
-                msg.code, ") to members in room ", blue, name, norm, "..."
+        if (logging != Log.disabled && msg.code.logged) {
+            log!(Category.t)(
+                "Transmit => ", blue, msg.name, norm, " (code ", msg.code,
+                ") to members in room ", blue, name, norm, "..."
             );
-            if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
+            if (logging != Log.redacted) log!(Category.tx)(dim, msg.hex, norm);
         }
 
         foreach (ref user; users)
@@ -194,17 +193,17 @@ final class GlobalRoom
         return (username in users) !is null;
     }
 
-    void send_to_all(Log log = Log.all)(scope SMessage msg)
+    void send_to_all(Log logging = Log.all)(scope SMessage msg)
     {
         if (users.length == 0)
             return;
 
-        if (log != Log.disabled && log_msg_out && msg.code in log_msg_codes) {
-            writeln(
-                "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
-                msg.code, ") to all ", users.length, " global room users..."
+        if (logging != Log.disabled && msg.code.logged) {
+            log!(Category.t)(
+                "Transmit => ", blue, msg.name, norm, " (code ", msg.code,
+                ") to all ", users.length, " global room users..."
             );
-            if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
+            if (logging != Log.redacted) log!(Category.tx)(dim, msg.hex, norm);
         }
         foreach (ref user; users) user.send_message!(Log.disabled)(msg);
     }

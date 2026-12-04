@@ -12,10 +12,10 @@ import soulfind.defines : blue, bold, login_timeout, max_interest_length,
                           RoomType, server_username, speed_weight,
                           user_check_interval, UserStats, VERSION,
                           wish_interval, wish_interval_privileged;
+import soulfind.log : Log, log;
 import soulfind.pwhash : cancel_password_task, create_salt,
                          hash_password_async, verify_password_async;
 import soulfind.server.conns : UserConnection;
-import soulfind.server.log : Log;
 import soulfind.server.messages;
 import soulfind.server.room : Room;
 import soulfind.server.server : Server;
@@ -27,7 +27,6 @@ import std.digest : digest, LetterCase, toHexString;
 import std.digest.md : MD5;
 import std.random : uniform;
 import std.socket : InternetAddress;
-import std.stdio : writeln;
 import std.string : replace, toLower;
 
 final class User
@@ -216,7 +215,7 @@ final class User
             server.del_user(username);
 
             if (!authenticated) {
-                if (login_rejection.reason) writeln(
+                if (login_rejection.reason) log(
                     "User ", red, username, norm, " denied (", red,
                     login_rejection.reason, norm, ")"
                 );
@@ -226,7 +225,7 @@ final class User
                 server.remove_global_room_user(username);
 
                 update_status(UserStatus.offline);
-                writeln("User ", red, username, norm, " logged out");
+                log("User ", red, username, norm, " logged out");
             }
         }
         disconnecting = true;
@@ -333,9 +332,9 @@ final class User
         auto user = server.get_user(username);
 
         if (user !is null && user.authenticated) {
-            writeln(
-                "User ", red, username, norm, " already logged in, ",
-                "disconnecting"
+            log(
+                "User ", red, username, norm,
+                " already logged in, disconnecting"
             );
 
             enum relogged = true;
@@ -349,7 +348,7 @@ final class User
 
         refresh_privileges(false);
 
-        writeln(
+        log(
             server.db.admin_until(username) > Clock.currTime ?
             "Admin " : "User ", blue, username, norm,
             " logged in with client version ", bold, client_version.toString,
