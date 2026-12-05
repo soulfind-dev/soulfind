@@ -75,3 +75,17 @@ DC=dmd dub build
 ```sh
 DC=gdc dub build
 ```
+
+
+## Build Profiling
+
+To identify parts of the codebase that take the longest to compile and have
+deep call stacks, run:
+
+```sh
+dub build --build=profile-build
+```
+
+This will emit a `tracebuild.json` file in the project root. You can inspect
+the file with tools that support the Chrome Trace Event format, such as
+[Perfetto](https://ui.perfetto.dev/).

@@ -18,6 +18,11 @@
             "dflags-linux-ldc": ["-static"],
             "dflags-gdc": ["-flto"],
             "dflags-ldc": ["-flto=thin"]
+        },
+        "profile-build": {
+            "buildOptions": ["debugMode", "debugInfo"],
+            "dflags-dmd": ["-ftime-trace", "-ftime-trace-file=$PACKAGE_DIR/tracebuild.json"],
+            "dflags-ldc": ["-ftime-trace", "-ftime-trace-file=$PACKAGE_DIR/tracebuild.json"]
         }
     },
     "configurations": [
