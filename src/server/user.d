@@ -514,7 +514,7 @@ final class User
 
     bool is_watching(string target_username)
     {
-        return target_username in watched_users ? true : false;
+        return (target_username in watched_users) !is null;
     }
 
     size_t num_watched_users()
@@ -566,12 +566,12 @@ final class User
 
     bool likes(string item)
     {
-        return item in liked ? true : false;
+        return (item in liked) !is null;
     }
 
     bool hates(string item)
     {
-        return item in hated ? true : false;
+        return (item in hated) !is null;
     }
 
     const liked_items()

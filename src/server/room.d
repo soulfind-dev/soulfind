@@ -81,7 +81,7 @@ final class Room
 
     bool is_joined(string username)
     {
-        return (username in users) ? true : false;
+        return (username in users) !is null;
     }
 
     bool can_access(string username)
@@ -192,7 +192,7 @@ final class GlobalRoom
 
     bool is_joined(string username)
     {
-        return (username in users) ? true : false;
+        return (username in users) !is null;
     }
 
     void send_to_all(Log log = Log.all)(scope SMessage msg)
