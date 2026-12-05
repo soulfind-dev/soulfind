@@ -7,7 +7,6 @@ module soulfind.defines;
 @safe:
 
 import std.datetime : minutes, msecs, seconds;
-import std.string : replace;
 
 // Constants
 
@@ -106,7 +105,7 @@ bool log_db;
 
 private string format_version()
 {
-    enum date = __DATE__.replace(" ", "0");
+    enum date = __DATE__;
     enum year = date[7 .. $];
     immutable months = [
         "Jan": "01", "Feb": "02", "Mar": "03", "Apr": "04", "May": "05",
@@ -114,6 +113,6 @@ private string format_version()
         "Nov": "11", "Dec": "12"
     ];
     enum month = months[date[0 .. 3]];
-    enum day = date[4 .. 6];
+    enum day = date[4] == ' ' ? "0" ~ date[5] : date[4 .. 6];
     return year ~ "-" ~ month ~ "-" ~ day;
 }
