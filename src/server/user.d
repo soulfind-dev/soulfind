@@ -9,9 +9,9 @@ module soulfind.server.user;
 import soulfind.defines : blue, bold, login_timeout, max_interest_length,
                           max_room_name_length, max_user_interests,
                           max_username_length, norm, pbkdf2_iterations, red,
-                          RoomType, server_username, speed_weight,
-                          user_check_interval, UserStats, VERSION,
-                          wish_interval, wish_interval_privileged;
+                          RoomType, SearchFilterType, server_username,
+                          speed_weight, user_check_interval, UserStats,
+                          VERSION, wish_interval, wish_interval_privileged;
 import soulfind.pwhash : cancel_password_task, create_salt,
                          hash_password_async, verify_password_async;
 import soulfind.server.conns : UserConnection;
@@ -371,12 +371,15 @@ final class User
         scope privileged_users_msg = new SPrivilegedUsers(
             server.db.usernames("privileges", Clock.currTime.toUnixTime)
         );
+        scope excluded_search_phrases_msg = new SExcludedSearchPhrases(
+            server.db.search_filters!(SearchFilterType.client)
+        );
 
         send_message!(Log.redacted)(response_msg);
         server.send_room_list(username);
         send_message(wish_interval_msg);
         send_message(privileged_users_msg);
-        server.send_search_filters(username);
+        send_message(excluded_search_phrases_msg);
         server.deliver_queued_pms(username);
     }
 

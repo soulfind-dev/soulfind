@@ -89,7 +89,6 @@ final class UserConnections
                         expired_users ~= user;
                 foreach (ref user; expired_users) user.disconnect();
 
-                server.refresh_search_filters();
                 server.refresh_unsearchable_users();
                 last_user_check = current_time;
             }
