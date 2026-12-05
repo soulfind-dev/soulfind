@@ -96,11 +96,6 @@ enum blue                        = "\033[01;94m";    // foreground blue
 enum red                         = "\033[01;91m";    // foreground red
 
 
-// Logging
-
-bool log_db;
-
-
 // Version (YYYY-MM-DD)
 
 private string format_version()

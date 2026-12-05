@@ -8,6 +8,7 @@ module soulfind.server.cmdhandler;
 
 import soulfind.defines : blue, kick_duration, norm, RoomMemberType, RoomType,
                           server_username;
+import soulfind.log : log;
 import soulfind.server.messages;
 import soulfind.server.room : Room;
 import soulfind.server.server : Server;
@@ -16,7 +17,6 @@ import std.array : Appender;
 import std.conv : ConvException, text, to;
 import std.datetime : Clock, days, Duration, minutes, MonoTime, seconds,
                       SysTime;
-import std.stdio : writeln;
 import std.string : join, replace, split;
 
 final class CommandHandler
@@ -356,7 +356,7 @@ final class CommandHandler
                 user.disconnect();
             }
 
-            writeln(
+            log(
                 "Admin ", blue, admin_username, norm, " kicked ALL ",
                 users_to_kick[].length, " users for ", duration.toString
             );

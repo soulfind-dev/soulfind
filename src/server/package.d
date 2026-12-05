@@ -9,12 +9,62 @@ module soulfind.server;
 import soulfind.cli : CommandOption, parse_args, print_help, print_version,
                       setup_console;
 import soulfind.defines : default_db_filename, exit_message;
+import soulfind.log : Category, enable, enable_msg_code, log, logged,
+                      UnknownCategoryException;
 import soulfind.server.conns : increase_fd_limit;
-import soulfind.server.log : enable_log_categories;
 import soulfind.server.server : Server;
 import soulfind.signal : setup_signal_handler;
-import std.conv : text, to;
+import std.conv : ConvException, text, to;
 import std.stdio : writeln;
+import std.string : join;
+
+private void enable_logging(string[] log_categories)
+{
+    bool enabled_code;
+
+    foreach (category; log_categories) {
+        switch (category) {
+        case Category.conn:
+        case Category.db:
+        case Category.msg:
+        case Category.r:
+        case Category.rx:
+        case Category.t:
+        case Category.tx:
+            (cast(Category) category).enable();
+            break;
+
+        default:
+            try {
+                const msg_code = category.to!uint;
+                enable_msg_code(msg_code);
+                enabled_code = true;
+                break;
+            }
+            catch (ConvException) {}
+
+            string[] all_categories = [
+                Category.conn, Category.db, Category.msg,
+                Category.r, Category.rx, Category.t, Category.tx
+            ];
+            writeln(
+                "Available log categories: '",
+                all_categories.join("' '"), "' '1'..'1003'"
+            );
+            throw new UnknownCategoryException(
+                "Unknown log category '" ~ category ~ "'"
+            );
+        }
+    }
+
+    if (enabled_code) {
+        if (!Category.msg.logged) Category.msg.enable();
+        return;
+    }
+    log!(Category.msg)(
+        "Logging all message codes (no number filters were specified)"
+    );
+}
 
 int main(string[] args)
 {
@@ -38,8 +88,10 @@ int main(string[] args)
         ),
         CommandOption(
             "l", "log", "Additional logging.",
-            (values) { enable_log_categories(values); },
-            "categories", ["conn", "db", "msg"]
+            (categories) { enable_logging(categories); },
+            "categories", [
+                Category.conn, Category.db, Category.msg
+            ]
         ),
         CommandOption(
             "v", "version", "Show version.",
@@ -78,6 +130,6 @@ int main(string[] args)
     const success = server.listen(port);
     const exit_code = success ? 0 : 1;
 
-    writeln("\n", exit_message);
+    log("\n", exit_message);
     return exit_code;
 }
