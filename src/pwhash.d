@@ -15,7 +15,6 @@ import std.digest.hmac : HMAC;
 import std.digest.sha : SHA512;
 import std.parallelism : Task, task, TaskPool, totalCPUs;
 import std.random : unpredictableSeed;
-import std.string : split;
 
 private alias HashTask    = Task!(hash_password_task, shared(bool)*, string,
                                   string, uint)*;
@@ -109,12 +108,16 @@ VerifyPasswordResult verify_password(string hash, string password)
         return result;
 
     foreach (ref param; hash_parts.front.splitter(",")) {
-        const parts = param.split("=");
-        if (parts.length != 2)
+        auto parts = param.splitter("=");
+        if (parts.empty || parts.front != "i")
             continue;
 
-        if (parts[0] == "i")
-            try result.iterations = parts[1].to!uint; catch (ConvException) {}
+        parts.popFront();
+
+        if (parts.empty)
+            continue;
+
+        try result.iterations = parts.front.to!uint; catch (ConvException) {}
     }
     if (result.iterations == 0)
         return result;
