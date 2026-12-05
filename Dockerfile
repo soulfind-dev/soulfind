@@ -7,7 +7,7 @@ WORKDIR /build
 RUN apk update && apk add dub gcc ldc llvm-dev musl-dev sqlite-static zlib-static
 RUN echo "soulfind:x:1000:1000:soulfind::/sbin/nologin" > passwd
 COPY . .
-RUN dub build -v --build=release-static
+RUN dub build -v -b release-static
 
 # Create image
 FROM scratch

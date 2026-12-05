@@ -39,7 +39,7 @@ To compile a release binary with optimal adjustments on supported platforms
 (Link Time Optimization, statically compiled), run:
 
 ```sh
-dub build --build=release-static
+dub build -b release-static
 ```
 
 Once compiled, binaries are available in the `bin/` folder.
@@ -83,7 +83,7 @@ To identify parts of the codebase that take the longest to compile and have
 deep call stacks, run:
 
 ```sh
-dub build --build=profile-build
+dub build -b profile-build
 ```
 
 This will emit a `tracebuild.json` file in the project root. You can inspect
