@@ -487,7 +487,7 @@ final class Server
         return rooms[room_name];
     }
 
-   bool grant_room_membership(string room_name, string actor, string target)
+    bool grant_room_membership(string room_name, string actor, string target)
     {
         if (actor == target)
             return false;

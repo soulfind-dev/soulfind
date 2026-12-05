@@ -181,8 +181,7 @@ final class GlobalRoom
 
     void add_user(User user)
     {
-        if (user.username !in users)
-            users[user.username] = user;
+        if (user.username !in users) users[user.username] = user;
     }
 
     void remove_user(string username)

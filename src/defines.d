@@ -104,7 +104,8 @@ bool log_db;
 
 // Version (YYYY-MM-DD)
 
-private string format_version() {
+private string format_version()
+{
     enum date = __DATE__.replace(" ", "0");
     enum year = date[7 .. $];
     immutable months = [

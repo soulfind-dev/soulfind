@@ -14,7 +14,8 @@ enum s_prefix        = "-";
 enum l_prefix        = "--";
 enum column_spacing  = 2;
 
-struct CommandOption {
+struct CommandOption
+{
     string                  s_parameter;
     string                  l_parameter;
     string                  description;
@@ -25,7 +26,8 @@ struct CommandOption {
 
 final class CommandException : Exception
 {
-    this(string msg, string file = __FILE__, size_t line = __LINE__) {
+    this(string msg, string file = __FILE__, size_t line = __LINE__)
+    {
         super(msg, file, line);
     }
 }
