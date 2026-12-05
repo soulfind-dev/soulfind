@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025 Soulfind Contributors
+// SPDX-FileCopyrightText: 2025-2026 Soulfind Contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 
