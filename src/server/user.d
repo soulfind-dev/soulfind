@@ -627,8 +627,7 @@ final class User
         if (room_name !in joined_rooms)
             return false;
 
-        auto room = server.get_room(room_name);
-
+        auto room = joined_rooms[room_name];
         room.remove_user(username);
         joined_rooms.remove(room_name);
 
