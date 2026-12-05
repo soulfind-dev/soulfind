@@ -73,10 +73,10 @@ final class UserConnections
                     continue;
                 }
 
-                if (ready_fd.fd !in sock_users)
+                auto user = ready_fd.fd in sock_users;
+                if (user is null)
                     continue;
 
-                auto user = sock_users[ready_fd.fd];
                 user.refresh_state(current_time);
                 user.handle_io_events(recv_ready, send_ready);
             }
@@ -114,10 +114,10 @@ final class UserConnections
             return;
 
         auto sock_handle = conn.sock.handle;
-        if (sock_handle in sock_users) {
+        auto user = sock_handle in sock_users;
+        if (user !is null) {
             if (log_conn) writeln(
-                "[Conn] Closing connection to user ", red,
-                sock_users[sock_handle].username, norm
+                "[Conn] Closing connection to user ", red, user.username, norm
             );
             sock_users.remove(sock_handle);
         }

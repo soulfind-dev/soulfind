@@ -226,7 +226,8 @@ final class Server
 
     void del_pm(uint id, string to_username)
     {
-        if (id in pms && pms[id].to_username == to_username)
+        const pm = id in pms;
+        if (pm !is null && pm.to_username == to_username)
             pms.remove(id);
     }
 
@@ -249,12 +250,11 @@ final class Server
 
     private void deliver_pm(uint id, bool new_message = false)
     {
-        if (id !in pms)
+        const pm = id in pms;
+        if (pm is null)
             return;
 
-        const pm = pms[id];
         auto user = get_user(pm.to_username);
-
         if (user is null)
             return;
 
@@ -481,10 +481,11 @@ final class Server
 
     Room get_room(string room_name)
     {
-        if (room_name !in rooms)
+        auto room = room_name in rooms;
+        if (room is null)
             return null;
 
-        return rooms[room_name];
+        return *room;
     }
 
     bool grant_room_membership(string room_name, string actor, string target)
@@ -837,10 +838,11 @@ final class Server
 
     User get_user(string username)
     {
-        if (username in users)
-            return users[username];
+        auto user = username in users;
+        if (user is null)
+            return null;
 
-        return null;
+        return *user;
     }
 
     auto connected_users()
