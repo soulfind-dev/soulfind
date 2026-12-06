@@ -136,15 +136,10 @@ final class CommandHandler
                 "admin", Clock.currTime.toUnixTime
             );
             output ~= text(names.length, " admins.");
-            foreach (ref name; names) {
-                const status = (
-                    server.get_user(name) !is null
-                ) ? "online" : "offline";
-
-                output ~= "\n    ";
-                output ~= name;
-                output ~= text(" (", status, ")");
-            }
+            foreach (ref name; names) output ~= text(
+                "\n    ", name, " (",
+                server.get_user(name) !is null ? "online" : "offline", ")"
+            );
 
             respond(admin_username, output[]);
             break;
@@ -164,10 +159,8 @@ final class CommandHandler
                 room = server.get_room(name);
                 if (room !is null) num_users = room.num_users;
 
-                output ~= "\n    ";
-                output ~= name;
                 output ~= text(
-                    " (users: ", num_users, ", tickers: ",
+                    "\n    ", name, " (users: ", num_users, ", tickers: ",
                     server.db.num_room_tickers(name), ")"
                 );
             }
@@ -273,13 +266,13 @@ final class CommandHandler
             if (user !is null) user.disconnect();
 
             string response;
-            if (duration == Duration.max)
-                response = text("Banned user ", username, " forever");
-            else
+            if (duration != Duration.max)
                 response = text(
                     "Banned user ", username, " for ",
                     duration.total!"days".days.toString
                 );
+            else
+                response = text("Banned user ", username, " forever");
 
             respond(admin_username, response);
             break;
@@ -390,8 +383,7 @@ final class CommandHandler
                 break;
             }
             const msg = args[1 .. $].join(" ");
-            foreach (ref username; server.db.usernames)
-                respond(username, msg);
+            foreach (ref username; server.db.usernames) respond(username, msg);
             break;
 
         case "uptime":
@@ -437,20 +429,13 @@ final class CommandHandler
         string[] usernames;
         const tickers = server.db.room_tickers(room_name);
 
-        output ~= room_name;
-        output ~= text("\nUsers (", usernames.length, "):");
-
-        foreach (ref username; usernames) {
-            output ~= "\n    ";
-            output ~= username;
-        }
+        output ~= text(room_name, "\nUsers (", usernames.length, "):");
+        foreach (ref username; usernames) output ~= text("\n    ", username);
 
         output ~= text("\nTickers (", tickers.length, "):");
-
-        foreach (ref ticker; tickers) {
-            output ~= text("\n    [", ticker.username, "] ");
-            output ~= ticker.content;
-        }
+        foreach (ref ticker; tickers) output ~= text(
+            "\n    [", ticker.username, "] ", ticker.content
+        );
 
         return output[];
     }
@@ -460,16 +445,11 @@ final class CommandHandler
         Appender!string output;
         switch (type) {
         case "connected":
-            output ~= text(
-                server.num_connected_users, " connected users."
+            output ~= text(server.num_connected_users, " connected users.");
+            foreach (ref user; server.connected_users) output ~= text(
+                "\n    ", user.username, " (client version: ",
+                user.client_version.toString, ")"
             );
-            foreach (ref user; server.connected_users) {
-                output ~= "\n    ";
-                output ~= user.username;
-                output ~= text(
-                    " (client version: ", user.client_version.toString, ")"
-                );
-            }
             break;
 
         case "privileged":
@@ -477,14 +457,10 @@ final class CommandHandler
                 "privileges", Clock.currTime.toUnixTime
             );
             output ~= text(users.length, " privileged users.");
-            foreach (ref user; users) {
-                const privileged_until = server.db.user_privileged_until(user);
-                output ~= "\n    ";
-                output ~= user;
-                output ~= text(
-                    " (until ", privileged_until.toSimpleString, ")"
-                );
-            }
+            foreach (ref user; users) output ~= text(
+                "\n    ", user, " (until ",
+                server.db.user_privileged_until(user).toSimpleString, ")"
+            );
             break;
 
         case "banned":
@@ -493,26 +469,24 @@ final class CommandHandler
             );
             output ~= text(users.length, " banned users.");
             foreach (ref user; users) {
-                output ~= "\n    ";
-                output ~= user;
-
                 const banned_until = server.db.user_banned_until(user);
-                if (banned_until == SysTime.max)
-                    output ~= " (forever)";
-                else
+                output ~= text("\n    ", user);
+
+                if (banned_until != SysTime.max)
                     output ~= text(
                         " (until ", banned_until.toSimpleString, ")"
                     );
+                else
+                    output ~= " (forever)";
             }
             break;
 
         case null:
             const usernames = server.db.usernames;
             output ~= text(usernames.length, " total users.");
-            foreach (ref username; usernames) {
-                output ~= "\n    ";
-                output ~= username;
-            }
+            foreach (ref username; usernames) output ~= text(
+                "\n    ", username
+            );
             break;
 
         default:
@@ -633,11 +607,9 @@ final class CommandHandler
             "\n    public tickers: ",
         );
 
-        foreach (ref ticker; tickers)
-            output ~= text(
-                "\n        [", ticker.room_name, "] ", ticker.content
-            );
-
+        foreach (ref ticker; tickers) output ~= text(
+            "\n        [", ticker.room_name, "] ", ticker.content
+        );
         return output[];
     }
 

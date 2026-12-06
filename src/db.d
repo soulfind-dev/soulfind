@@ -637,14 +637,9 @@ final class Database
         enum sql = text(
             "UPDATE ", users_table, " SET admin = ? WHERE username = ?;"
         );
-        long admin_until;
-
-        if (duration == Duration.max)
-            admin_until = long.max;
-        else
-            admin_until = (
-                Clock.currTime.toUnixTime + duration.total!"seconds");
-
+        const admin_until = (duration != Duration.max ?
+            Clock.currTime.toUnixTime + duration.total!"seconds" : long.max
+        );
         query(sql, [admin_until.text, username]);
 
         if (changes() == 0)
@@ -730,14 +725,14 @@ final class Database
             return false;
 
         if (log_db) {
-            if (duration == Duration.max)
+            if (duration != Duration.max)
                 writeln(
-                    "[DB] Removed all privileges from user ", blue, username,
+                    "[DB] Removed some privileges from user ", blue, username,
                     norm
                 );
             else
                 writeln(
-                    "[DB] Removed some privileges from user ", blue, username,
+                    "[DB] Removed all privileges from user ", blue, username,
                     norm
                 );
         }
@@ -771,14 +766,9 @@ final class Database
         enum sql = text(
             "UPDATE ", users_table, " SET banned = ? WHERE username = ?;"
         );
-        long banned_until;
-
-        if (duration == Duration.max)
-            banned_until = long.max;
-        else
-            banned_until = (
-                Clock.currTime.toUnixTime + duration.total!"seconds");
-
+        const banned_until = (duration != Duration.max ?
+            Clock.currTime.toUnixTime + duration.total!"seconds" : long.max
+        );
         query(sql, [banned_until.text, username]);
 
         if (changes() == 0)
@@ -1006,7 +996,7 @@ final class Database
     string[] member_rooms(RoomMemberType type)(string username)
     {
         Appender!string sql;
-        string[] parameters;
+        Appender!(string[]) parameters;
 
         sql ~= text(
             "SELECT r.room FROM ", rooms_table, " r",

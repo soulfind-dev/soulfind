@@ -164,13 +164,12 @@ final class Setup
         output ~= text("\n", bold, "Admins: ", norm);
         foreach (ref name; names) {
             const admin_until = db.admin_until(name);
-            output ~= "\n\t";
-            output ~= name;
+            output ~= text("\n\t", name);
 
             if (admin_until > now)
                 output ~= text(" (until ", admin_until.toSimpleString, ")");
             else
-                output ~= text(" (expired)");
+                output ~= " (expired)";
         }
 
         writeln(output[]);
@@ -414,11 +413,7 @@ final class Setup
 
         Appender!string output;
         output ~= text("\n", bold, "Filtered users:", norm);
-
-        foreach (ref name; names) {
-            output ~= "\n\t";
-            output ~= name;
-        }
+        foreach (ref name; names) output ~= text("\n\t", name);
 
         writeln(output[]);
         search_filters();
@@ -434,11 +429,7 @@ final class Setup
             type == SearchFilterType.server ? "server" : "client",
             "-side):", norm
         );
-
-        foreach (ref phrase; phrases) {
-            output ~= "\n\t";
-            output ~= phrase;
-        }
+        foreach (ref phrase; phrases) output ~= text("\n\t", phrase);
 
         writeln(output[]);
         search_filters();
@@ -581,8 +572,9 @@ final class Setup
             "\n\troom tickers: "
         );
 
-        foreach (ref ticker; tickers)
-            output ~= text("\n\t   [", ticker.room_name, "] ", ticker.content);
+        foreach (ref ticker; tickers) output ~= text(
+            "\n\t   [", ticker.room_name, "] ", ticker.content
+        );
 
         writeln(output[]);
         registered_users();
@@ -778,13 +770,17 @@ final class Setup
         }
 
         if (!db.remove_user_privileges(username, duration))
-            writeln("\nUser ", red, username, norm, " has no privileges");
-        else if (duration == Duration.max)
-            writeln("Removed all privileges from user ", blue, username, norm);
-        else
+            writeln(
+                "\nUser ", red, username, norm, " has no privileges"
+            );
+        else if (duration != Duration.max)
             writeln(
                 "Removed ", duration.total!"days".days.toString,
                 " of privileges from user ", blue, username, norm
+            );
+        else
+            writeln(
+                "Removed all privileges from user ", blue, username, norm
             );
 
         registered_users();
@@ -815,14 +811,16 @@ final class Setup
         }
 
         if (!db.ban_user(username, banned_until))
-            writeln("\nUser ", red, username, norm, " is not registered");
-        else if (banned_until == Duration.max)
-            writeln("\nBanned user ", blue, username, norm, " forever");
-        else
+            writeln(
+                "\nUser ", red, username, norm, " is not registered"
+            );
+        else if (banned_until != Duration.max)
             writeln(
                 "\nBanned user ", blue, username, norm, " for ",
                 banned_until.toString
             );
+        else
+            writeln("\nBanned user ", blue, username, norm, " forever");
 
         registered_users();
     }
@@ -846,11 +844,7 @@ final class Setup
 
         Appender!string output;
         output ~= text("\n", bold, "Registered users:", norm);
-
-        foreach (ref name; names) {
-            output ~= "\n\t";
-            output ~= name;
-        }
+        foreach (ref name; names) output ~= text("\n\t", name);
 
         writeln(output[]);
         registered_users();
@@ -862,13 +856,10 @@ final class Setup
 
         Appender!string output;
         output ~= text("\n", bold, "Privileged users:", norm);
-
-        foreach (ref name; names) {
-            const privileged_until = db.user_privileged_until(name);
-            output ~= "\n\t";
-            output ~= name;
-            output ~= text(" (until ", privileged_until.toSimpleString, ")");
-        }
+        foreach (ref name; names) output ~= text(
+            "\n\t", name, " (until ",
+            db.user_privileged_until(name).toSimpleString, ")"
+        );
 
         writeln(output[]);
         registered_users();
@@ -883,16 +874,12 @@ final class Setup
 
         foreach (ref name; names) {
             const banned_until = db.user_banned_until(name);
-            if (banned_until != SysTime.max) {
-                output ~= "\n\t";
-                output ~= name;
-                output ~= text(" (until ", banned_until.toSimpleString, ")");
-            }
-            else {
-                output ~= "\n\t";
-                output ~= name;
-                output ~= " (forever)";
-            }
+            if (banned_until != SysTime.max)
+                output ~= text(
+                    "\n\t", name, " (until ", banned_until.toSimpleString, ")"
+                );
+            else
+                output ~= text("\n\t", name, " (forever)");
         }
 
         writeln(output[]);
