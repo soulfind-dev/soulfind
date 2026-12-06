@@ -28,7 +28,7 @@ import std.digest.md : MD5;
 import std.random : uniform;
 import std.socket : InternetAddress;
 import std.stdio : writeln;
-import std.string : replace, strip, toLower;
+import std.string : replace, toLower;
 
 final class User
 {
@@ -305,7 +305,7 @@ final class User
         if (username.length > max_username_length)
             return "Nick too long.";
 
-        if (username.strip != username)
+        if (username[0] == ' ' || username[$ - 1] == ' ')
             return "No leading and trailing spaces allowed in nick.";
 
         foreach (ref c; username) if (!c.isPrintable)
@@ -692,7 +692,7 @@ final class User
                 " longer than ", max_room_name_length, " characters."
             );
 
-        if (room_name.strip != room_name)
+        if (room_name[0] == ' ' || room_name[$ - 1] == ' ')
             return text(
                 "Could not create room. Reason: Room name ", room_name,
                 " contains leading or trailing spaces."
