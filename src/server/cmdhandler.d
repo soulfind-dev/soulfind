@@ -59,7 +59,10 @@ final class CommandHandler
         case "exportdata":
             respond(
                 sender_username,
-                "Account data in JSON format:\n" ~ user_export(sender_username)
+                text(
+                    "Account data in JSON format:\n",
+                    user_export(sender_username)
+                )
             );
             break;
 
@@ -174,7 +177,10 @@ final class CommandHandler
         case "exportdata":
             respond(
                 admin_username,
-                "Account data in JSON format:\n" ~ user_export(admin_username)
+                text(
+                    "Account data in JSON format:\n",
+                    user_export(admin_username)
+                )
             );
             break;
 
@@ -788,7 +794,7 @@ final class CommandHandler
             "\n    \"session_data\": {",
             "\n        \"status\": \"", status, "\",",
             "\n        \"client_version\": \"", client_version, "\",",
-            "\n        \"ip_address\": \"", user.address.toAddrString ~ "\",",
+            "\n        \"ip_address\": \"", user.address.toAddrString, "\",",
             "\n        \"port\": ", user.address.port, ",",
             "\n        \"obfuscated_port\": ", user.obfuscated_port, ",",
             "\n        \"obfuscation_type\": ", obfuscation_type, ",",
