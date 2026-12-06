@@ -401,15 +401,11 @@ final class User
             return;
 
         final switch (new_status) {
-            case UserStatus.offline:
-            case UserStatus.away:
-            case UserStatus.online:
-                status = cast(UserStatus) new_status;
-                scope msg = new SGetUserStatus(
-                    username, new_status, privileged
-                );
-                server.send_to_watching(username, msg);
-                break;
+        case UserStatus.offline, UserStatus.away, UserStatus.online:
+            scope msg = new SGetUserStatus(username, new_status, privileged);
+            status = cast(UserStatus) new_status;
+            server.send_to_watching(username, msg);
+            break;
         }
     }
 
