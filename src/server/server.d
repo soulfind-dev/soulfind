@@ -206,8 +206,9 @@ final class Server
         if (!is_connected && (connected_only || !db.user_exists(to_username)))
             return;
 
+        // ID range is [1, int.max] due to clients that use signed integers
         uint id;
-        while (id == 0 || id in pms) id = unpredictableSeed;
+        while (id == 0 || id in pms) id = unpredictableSeed & int.max;
 
         pms[id] = PM(
             id,
