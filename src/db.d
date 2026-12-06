@@ -128,77 +128,79 @@ final class Database
 
         check_integrity();
 
-        enum users_table_sql = text(
-            "CREATE TABLE IF NOT EXISTS ", users_table,
-            "(username TEXT PRIMARY KEY,",
-            " password TEXT NOT NULL,",
-            " speed INTEGER,",
-            " files INTEGER,",
-            " folders INTEGER,",
-            " banned INTEGER,",
-            " privileges INTEGER,",
-            " admin INTEGER,",
-            " unsearchable INTEGER",
+        enum users_table_sql = (
+            "CREATE TABLE IF NOT EXISTS " ~ users_table ~
+            "(username TEXT PRIMARY KEY," ~
+            " password TEXT NOT NULL," ~
+            " speed INTEGER," ~
+            " files INTEGER," ~
+            " folders INTEGER," ~
+            " banned INTEGER," ~
+            " privileges INTEGER," ~
+            " admin INTEGER," ~
+            " unsearchable INTEGER" ~
             ") WITHOUT ROWID;"
         );
 
-        enum rooms_table_sql = text(
-            "CREATE TABLE IF NOT EXISTS ", rooms_table,
-            "(room TEXT PRIMARY KEY,",
-            " type INTEGER NOT NULL,",
-            " owner TEXT,",
-            " FOREIGN KEY(owner) REFERENCES ", users_table, "(username) ",
-            "ON UPDATE CASCADE ON DELETE CASCADE",
+        enum rooms_table_sql = (
+            "CREATE TABLE IF NOT EXISTS " ~ rooms_table ~
+            "(room TEXT PRIMARY KEY," ~
+            " type INTEGER NOT NULL," ~
+            " owner TEXT," ~
+            " FOREIGN KEY(owner) REFERENCES " ~ users_table ~ "(username) " ~
+            "ON UPDATE CASCADE ON DELETE CASCADE" ~
             ") WITHOUT ROWID;"
         );
 
-        enum room_members_sql = text(
-            "CREATE TABLE IF NOT EXISTS ", room_members_table,
-            "(room TEXT,",
-            " username TEXT,",
-            " type INTEGER NOT NULL,",
-            " PRIMARY KEY(room, username),",
-            " FOREIGN KEY(room) REFERENCES ", rooms_table, "(room) ",
-            "ON UPDATE CASCADE ON DELETE CASCADE,",
-            " FOREIGN KEY(username) REFERENCES ", users_table, "(username) ",
-            "ON UPDATE CASCADE ON DELETE CASCADE",
+        enum room_members_sql = (
+            "CREATE TABLE IF NOT EXISTS " ~ room_members_table ~
+            "(room TEXT," ~
+            " username TEXT," ~
+            " type INTEGER NOT NULL," ~
+            " PRIMARY KEY(room, username)," ~
+            " FOREIGN KEY(room) REFERENCES " ~ rooms_table ~ "(room) " ~
+            "ON UPDATE CASCADE ON DELETE CASCADE," ~
+            " FOREIGN KEY(username)" ~
+            " REFERENCES " ~ users_table ~ "(username) " ~
+            "ON UPDATE CASCADE ON DELETE CASCADE" ~
             ") WITHOUT ROWID;"
         );
 
-        enum tickers_table_sql = text(
-            "CREATE TABLE IF NOT EXISTS ", tickers_table,
-            "(room TEXT,",
-            " username TEXT,",
-            " content TEXT NOT NULL,",
-            " PRIMARY KEY(room, username),",
-            " FOREIGN KEY(room) REFERENCES ", rooms_table, "(room) ",
-            "ON UPDATE CASCADE ON DELETE CASCADE,",
-            " FOREIGN KEY(username) REFERENCES ", users_table, "(username) ",
-            "ON UPDATE CASCADE ON DELETE CASCADE",
+        enum tickers_table_sql = (
+            "CREATE TABLE IF NOT EXISTS " ~ tickers_table ~
+            "(room TEXT," ~
+            " username TEXT," ~
+            " content TEXT NOT NULL," ~
+            " PRIMARY KEY(room, username)," ~
+            " FOREIGN KEY(room) REFERENCES " ~ rooms_table ~ "(room) " ~
+            "ON UPDATE CASCADE ON DELETE CASCADE," ~
+            " FOREIGN KEY(username)" ~
+            " REFERENCES " ~ users_table ~ "(username) " ~
+            "ON UPDATE CASCADE ON DELETE CASCADE" ~
             ");"
         );
 
-        enum search_filters_table_sql = text(
-            "CREATE TABLE IF NOT EXISTS ", search_filters_table,
-            "(type INTEGER,",
-            " phrase TEXT,",
-            " PRIMARY KEY (type, phrase)",
+        enum search_filters_table_sql = (
+            "CREATE TABLE IF NOT EXISTS " ~ search_filters_table ~
+            "(type INTEGER," ~
+            " phrase TEXT," ~
+            " PRIMARY KEY (type, phrase)" ~
             ") WITHOUT ROWID;"
         );
 
-        enum search_term_table_sql = text(
-            "CREATE VIRTUAL TABLE ", search_term_table,
+        enum search_term_table_sql = (
+            "CREATE VIRTUAL TABLE " ~ search_term_table ~
             " USING fts5(term);"
         );
 
-        enum rooms_type_index_sql = text(
-            "CREATE INDEX IF NOT EXISTS ", rooms_table, "_type_index ",
-            " ON ", rooms_table, "(type);"
+        enum rooms_type_index_sql = (
+            "CREATE INDEX IF NOT EXISTS " ~ rooms_table ~ "_type_index" ~
+            " ON " ~ rooms_table ~ "(type);"
         );
 
-        enum rooms_owner_type_index_sql = text(
-            "CREATE INDEX IF NOT EXISTS ", rooms_table, "_owner_type_index ",
-            " ON ", rooms_table, "(owner, type);"
+        enum rooms_owner_type_index_sql = (
+            "CREATE INDEX IF NOT EXISTS " ~ rooms_table ~ "_owner_type_index" ~
+            " ON " ~ rooms_table ~ "(owner, type);"
         );
 
         query(users_table_sql);
@@ -254,7 +256,7 @@ final class Database
     private void add_new_columns()
     {
         // Temporary migration code to add new columns
-        enum sql = text("PRAGMA table_info(", users_table, ");");
+        enum sql = "PRAGMA table_info(" ~ users_table ~ ");";
         const columns = query(sql);
         bool has_admin;
         bool has_unsearchable;
@@ -275,15 +277,15 @@ final class Database
         }
 
         if (!has_admin) {
-            enum admin_sql = text(
-                "ALTER TABLE ", users_table, " ADD COLUMN admin INTEGER;"
+            enum admin_sql = (
+                "ALTER TABLE " ~ users_table ~ " ADD COLUMN admin INTEGER;"
             );
             query(admin_sql);
         }
 
         if (!has_unsearchable) {
-            enum unsearchable_sql = text(
-                "ALTER TABLE ", users_table,
+            enum unsearchable_sql = (
+                "ALTER TABLE " ~ users_table ~
                 " ADD COLUMN unsearchable INTEGER;"
             );
             query(unsearchable_sql);
@@ -301,12 +303,13 @@ final class Database
             return false;
         }
 
-        const tmp_filename = normalized_filename ~ ".tmp";
-        enum sql = text("VACUUM INTO ?;");
+        const tmp_filename = text(normalized_filename, ".tmp");
+        enum sql = "VACUUM INTO ?;";
+        string[1] parameters = [tmp_filename];
 
         try {
             if (exists(tmp_filename)) remove(tmp_filename);
-            query(sql, [tmp_filename]);
+            query(sql, parameters);
             rename(tmp_filename, normalized_filename);
 
             writeln("Database backed up to ", normalized_filename);
@@ -326,10 +329,10 @@ final class Database
 
     private void init_config()
     {
-        enum sql = text(
-            "CREATE TABLE IF NOT EXISTS ", config_table,
-            "(option TEXT PRIMARY KEY,",
-            " value",
+        enum sql = (
+            "CREATE TABLE IF NOT EXISTS " ~ config_table ~
+            "(option TEXT PRIMARY KEY," ~
+            " value" ~
             ") WITHOUT ROWID;"
         );
         query(sql);
@@ -349,20 +352,22 @@ final class Database
 
     private string get_config_value(string option)
     {
-        enum sql = text(
-            "SELECT value FROM ", config_table, " WHERE option = ?;"
+        enum sql = (
+            "SELECT value FROM " ~ config_table ~ " WHERE option = ?;"
         );
-        const res = query(sql, [option]);
+        string[1] parameters = [option];
+        const res = query(sql, parameters);
         return res.length > 0 ? res[0][0] : null;
     }
 
     private void set_config_value(string option, string value)
     {
-        enum sql = text(
-            "INSERT INTO ", config_table, "(option, value) VALUES(?, ?)",
+        enum sql = (
+            "INSERT INTO " ~ config_table ~ "(option, value) VALUES(?, ?)" ~
             " ON CONFLICT(option) DO UPDATE SET value = excluded.value;"
         );
-        query(sql, [option, value]);
+        string[2] parameters = [option, value];
+        query(sql, parameters);
 
         if (log_db) writeln(
             "[DB] Updated config value ", option, " to ", value
@@ -438,11 +443,12 @@ final class Database
 
     bool filter_search_phrase(SearchFilterType type)(string phrase)
     {
-        enum sql = text(
-            "INSERT OR IGNORE INTO ",
-            search_filters_table, "(type, phrase) VALUES(?, ?);"
+        enum sql = (
+            "INSERT OR IGNORE INTO " ~
+            search_filters_table ~ "(type, phrase) VALUES(?, ?);"
         );
-        query(sql, [text(cast(uint) type), phrase]);
+        string[2] parameters = [(cast(uint) type).text, phrase];
+        query(sql, parameters);
 
         if (log_db) writeln(
             "[DB] Filtered search phrase ", phrase, " ",
@@ -453,11 +459,12 @@ final class Database
 
     bool unfilter_search_phrase(SearchFilterType type)(string phrase)
     {
-        enum sql = text(
-            "DELETE FROM ", search_filters_table,
+        enum sql = (
+            "DELETE FROM " ~ search_filters_table ~
             " WHERE type = ? AND phrase = ?;"
         );
-        query(sql, [text(cast(uint) type), phrase]);
+        string[2] parameters = [(cast(uint) type).text, phrase];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -471,11 +478,12 @@ final class Database
 
     bool set_user_unsearchable(string username)
     {
-        enum sql = text(
-            "UPDATE ", users_table, " SET unsearchable = 1",
+        enum sql = (
+            "UPDATE " ~ users_table ~ " SET unsearchable = 1" ~
             " WHERE username = ?;"
         );
-        query(sql, [username]);
+        string[1] parameters = [username];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -488,11 +496,12 @@ final class Database
 
     bool set_user_searchable(string username)
     {
-        enum sql = text(
-            "UPDATE ", users_table, " SET unsearchable = null",
+        enum sql = (
+            "UPDATE " ~ users_table ~ " SET unsearchable = null" ~
             " WHERE username = ? AND CAST(unsearchable AS INTEGER) > 0;"
         );
-        query(sql, [username]);
+        string[1] parameters = [username];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -505,12 +514,13 @@ final class Database
 
     string[] search_filters(SearchFilterType type)()
     {
-        enum sql = text(
-            "SELECT phrase FROM ", search_filters_table, " WHERE type = ?;"
+        enum sql = (
+            "SELECT phrase FROM " ~ search_filters_table ~ " WHERE type = ?;"
         );
+        string[1] parameters = [(cast(uint) type).text];
 
         Appender!(string[]) phrases;
-        foreach (ref record; query(sql, [text(cast(uint) type)]))
+        foreach (ref record; query(sql, parameters))
             phrases ~= record[0];
 
         return phrases[];
@@ -518,49 +528,53 @@ final class Database
 
     size_t num_search_filters(SearchFilterType type)()
     {
-        enum sql = text(
-            "SELECT COUNT(1) FROM ", search_filters_table, " WHERE type = ?;"
+        enum sql = (
+            "SELECT COUNT(1) FROM " ~ search_filters_table ~ " WHERE type = ?;"
         );
-        return query(sql, [(cast(uint) type).text])[0][0].to!size_t;
+        string[1] parameters = [(cast(uint) type).text];
+        return query(sql, parameters)[0][0].to!size_t;
     }
 
     bool is_search_term_filtered(string search_term)
     {
         // For each filtered phrase, check if its words are present anywhere
         // in the search term
-        enum insert_sql = text(
-            "REPLACE INTO ", search_term_table,
+        enum insert_sql = (
+            "REPLACE INTO " ~ search_term_table ~
             "(rowid, term) VALUES (1, ?);"
         );
-        enum query_sql = text(
-            "SELECT 1",
-            " FROM ", search_filters_table,
-            " WHERE type = ? AND phrase NOT LIKE '%  %' AND EXISTS(",
-            "  SELECT 1",
-            "  FROM ", search_term_table,
-            "  WHERE term MATCH",
-            "  '\"' ||",
-            "   REPLACE(",
-            "    REPLACE(", search_filters_table, ".phrase, '\"', '\"\"'),",
-            "    ' ',",
-            "    '\" AND \"'",
-            "   )",
-            "  || '\"'",
+        enum query_sql = (
+            "SELECT 1" ~
+            " FROM " ~ search_filters_table ~
+            " WHERE type = ? AND phrase NOT LIKE '%  %' AND EXISTS(" ~
+            "  SELECT 1" ~
+            "  FROM " ~ search_term_table ~
+            "  WHERE term MATCH" ~
+            "  '\"' ||" ~
+            "   REPLACE(" ~
+            "    REPLACE(" ~ search_filters_table ~ ".phrase, '\"', '\"\"')," ~
+            "    ' '," ~
+            "    '\" AND \"'" ~
+            "   )" ~
+            "  || '\"'" ~
             " );"
         );
-
-        query(insert_sql, [search_term]);
-        return query(query_sql, [text(cast(uint) SearchFilterType.server)])
-            .length > 0;
+        string[1] insert_parameters = [search_term];
+        string[1] query_parameters = [
+            (cast(uint) SearchFilterType.server).text
+        ];
+        query(insert_sql, insert_parameters);
+        return query(query_sql, query_parameters).length > 0;
     }
 
     bool is_user_unsearchable(string username)
     {
-        enum sql = text(
-            "SELECT 1 FROM ", users_table,
+        enum sql = (
+            "SELECT 1 FROM " ~ users_table ~
             " WHERE username = ? AND unsearchable = 1;"
         );
-        const res = query(sql, [username]);
+        string[1] parameters = [username];
+        const res = query(sql, parameters);
         return res.length > 0;
     }
 
@@ -569,11 +583,12 @@ final class Database
 
     bool add_user(string username, string hash)
     {
-        enum sql = text(
-            "INSERT OR IGNORE INTO ", users_table, "(username, password)",
+        enum sql = (
+            "INSERT OR IGNORE INTO " ~ users_table ~ "(username, password)" ~
             " VALUES(?, ?);"
         );
-        query(sql, [username, hash]);
+        string[2] parameters = [username, hash];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -585,8 +600,9 @@ final class Database
 
     bool del_user(string username)
     {
-        enum sql = text("DELETE FROM ", users_table, " WHERE username = ?;");
-        query(sql, [username]);
+        enum sql = "DELETE FROM " ~ users_table ~ " WHERE username = ?;";
+        string[1] parameters = [username];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -597,18 +613,20 @@ final class Database
 
     string user_password_hash(string username)
     {
-        enum sql = text(
-            "SELECT password FROM ", users_table, " WHERE username = ?;"
+        enum sql = (
+            "SELECT password FROM " ~ users_table ~ " WHERE username = ?;"
         );
-        return query(sql, [username])[0][0];
+        string[1] parameters = [username];
+        return query(sql, parameters)[0][0];
     }
 
     bool update_user_password(string username, string hash)
     {
-        enum sql = text(
-            "UPDATE ", users_table, " SET password = ? WHERE username = ?;"
+        enum sql = (
+            "UPDATE " ~ users_table ~ " SET password = ? WHERE username = ?;"
         );
-        query(sql, [hash, username]);
+        string[2] parameters = [hash, username];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -621,22 +639,24 @@ final class Database
 
     bool user_exists(string username)
     {
-        enum sql = text(
-            "SELECT 1 FROM ", users_table, " WHERE username = ?;"
+        enum sql = (
+            "SELECT 1 FROM " ~ users_table ~ " WHERE username = ?;"
         );
-        return query(sql, [username]).length > 0;
+        string[1] parameters = [username];
+        return query(sql, parameters).length > 0;
     }
 
     bool add_admin(string username, Duration duration)
     {
-        enum sql = text(
-            "UPDATE ", users_table, " SET admin = ? WHERE username = ?;"
+        enum sql = (
+            "UPDATE " ~ users_table ~ " SET admin = ? WHERE username = ?;"
         );
         const admin_until = duration != Duration.max ?
             Clock.currTime.toUnixTime + duration.total!"seconds" :
             long.max;
 
-        query(sql, [admin_until.text, username]);
+        string[2] parameters = [admin_until.text, username];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -647,11 +667,12 @@ final class Database
 
     bool del_admin(string username)
     {
-        enum sql = text(
-            "UPDATE ", users_table, " SET admin = null",
+        enum sql = (
+            "UPDATE " ~ users_table ~ " SET admin = null" ~
             " WHERE username = ? AND CAST(admin AS INTEGER) > 0;"
         );
-        query(sql, [username]);
+        string[1] parameters = [username];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -662,10 +683,11 @@ final class Database
 
     SysTime admin_until(string username)
     {
-        enum sql = text(
-            "SELECT admin FROM ", users_table, " WHERE username = ?;"
+        enum sql = (
+            "SELECT admin FROM " ~ users_table ~ " WHERE username = ?;"
         );
-        const res = query(sql, [username]);
+        string[1] parameters = [username];
+        const res = query(sql, parameters);
         long admin_until;
 
         if (res.length > 0) {
@@ -684,16 +706,17 @@ final class Database
 
     bool add_user_privileges(string username, Duration duration)
     {
-        enum sql = text(
-            "UPDATE ", users_table,
-            " SET privileges = CASE",
-            "  WHEN CAST(privileges AS INTEGER) > ? THEN privileges ELSE ?",
-            " END + ?",
+        enum sql = (
+            "UPDATE " ~ users_table ~
+            " SET privileges = CASE" ~
+            "  WHEN CAST(privileges AS INTEGER) > ? THEN privileges ELSE ?" ~
+            " END + ?" ~
             " WHERE username = ?;"
         );
         const now = Clock.currTime.toUnixTime.text;
         const seconds = duration.total!"seconds".text;
-        query(sql, [now, now, seconds, username]);
+        string[4] parameters = [now, now, seconds, username];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -706,16 +729,17 @@ final class Database
 
     bool remove_user_privileges(string username, Duration duration)
     {
-        enum sql = text(
-            "UPDATE ", users_table,
-            " SET privileges = CASE",
-            "  WHEN privileges > ? + ? THEN privileges - ? ELSE ?",
-            " END ",
+        enum sql = (
+            "UPDATE " ~ users_table ~
+            " SET privileges = CASE" ~
+            "  WHEN privileges > ? + ? THEN privileges - ? ELSE ?" ~
+            " END " ~
             " WHERE username = ? AND CAST(privileges AS INTEGER) > ?;"
         );
         const now = Clock.currTime.toUnixTime.text;
         const seconds = duration.total!"seconds".text;
-        query(sql, [now, seconds, seconds, now, username, now]);
+        string[6] parameters = [now, seconds, seconds, now, username, now];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -737,10 +761,11 @@ final class Database
 
     SysTime user_privileged_until(string username)
     {
-        enum sql = text(
-            "SELECT privileges FROM ", users_table, " WHERE username = ?;"
+        enum sql = (
+            "SELECT privileges FROM " ~ users_table ~ " WHERE username = ?;"
         );
-        const res = query(sql, [username]);
+        string[1] parameters = [username];
+        const res = query(sql, parameters);
         long privileged_until;
 
         if (res.length > 0) {
@@ -759,14 +784,15 @@ final class Database
 
     bool ban_user(string username, Duration duration)
     {
-        enum sql = text(
-            "UPDATE ", users_table, " SET banned = ? WHERE username = ?;"
+        enum sql = (
+            "UPDATE " ~ users_table ~ " SET banned = ? WHERE username = ?;"
         );
         const banned_until = duration != Duration.max ?
             Clock.currTime.toUnixTime + duration.total!"seconds" :
             long.max;
 
-        query(sql, [banned_until.text, username]);
+        string[2] parameters = [banned_until.text, username];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -777,11 +803,12 @@ final class Database
 
     bool unban_user(string username)
     {
-        enum sql = text(
-            "UPDATE ", users_table, " SET banned = null",
+        enum sql = (
+            "UPDATE " ~ users_table ~ " SET banned = null" ~
             " WHERE username = ? AND CAST(banned AS INTEGER) > 0;"
         );
-        query(sql, [username]);
+        string[1] parameters = [username];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -792,10 +819,11 @@ final class Database
 
     SysTime user_banned_until(string username)
     {
-        enum sql = text(
-            "SELECT banned FROM ", users_table, " WHERE username = ?;"
+        enum sql = (
+            "SELECT banned FROM " ~ users_table ~ " WHERE username = ?;"
         );
-        const res = query(sql, [username]);
+        string[1] parameters = [username];
+        const res = query(sql, parameters);
         long banned_until;
 
         if (res.length > 0) {
@@ -814,12 +842,13 @@ final class Database
 
     UserStats user_stats(string username)
     {
-        enum sql = text(
-            "SELECT speed,files,folders",
-            " FROM ", users_table,
+        enum sql = (
+            "SELECT speed,files,folders" ~
+            " FROM " ~ users_table ~
             " WHERE username = ?;"
         );
-        const res = query(sql, [username]);
+        string[1] parameters = [username];
+        const res = query(sql, parameters);
         UserStats user_stats;
 
         if (res.length > 0) {
@@ -868,7 +897,7 @@ final class Database
             " WHERE username = ?;"
         );
         parameters ~= username;
-        query(sql[], parameters[]);
+        query(sql, parameters[]);
 
         if (changes() == 0)
             return false;
@@ -882,35 +911,45 @@ final class Database
     string[] usernames(string field = null, ulong min = 1,
                        ulong max = ulong.max)
     {
-        Appender!string sql;
-        string[] parameters;
-
-        sql ~= text("SELECT username FROM ", users_table);
+        string[][] res;
 
         if (field.length > 0) {
-            sql ~= text(" WHERE ", field, " BETWEEN ? AND ?");
-            parameters = [min.text, max.text];
+            const sql = text(
+                "SELECT username",
+                " FROM ", users_table,
+                " WHERE ", field, " BETWEEN ? AND ?"
+            );
+            string[2] parameters = [min.text, max.text];
+            res = query(sql, parameters);
         }
-        sql ~= ";";
+        else {
+            enum sql = "SELECT username FROM " ~ users_table ~ ";";
+            res = query(sql);
+        }
 
         Appender!(string[]) usernames;
-        foreach (ref record; query(sql[], parameters)) usernames ~= record[0];
+        foreach (ref record; res) usernames ~= record[0];
         return usernames[];
     }
 
     size_t num_users(string field = null, ulong min = 1, ulong max = ulong.max)
     {
-        Appender!string sql;
-        string[] parameters;
-
-        sql ~= text("SELECT COUNT(1) FROM ", users_table);
+        string[][] res;
 
         if (field.length > 0) {
-            sql ~= text(" WHERE ", field, " BETWEEN ? AND ?");
-            parameters = [min.text, max.text];
+            const sql = text(
+                "SELECT COUNT(1) ",
+                " FROM ", users_table,
+                " WHERE ", field, " BETWEEN ? AND ?"
+            );
+            string[2] parameters = [min.text, max.text];
+            res = query(sql, parameters);
         }
-        sql ~= ";";
-        return query(sql[], parameters)[0][0].to!size_t;
+        else {
+            enum sql = "SELECT COUNT(1) FROM " ~ users_table ~ ";";
+            res = query(sql);
+        }
+        return res[0][0].to!size_t;
     }
 
 
@@ -918,12 +957,13 @@ final class Database
 
     bool add_room(string room_name, string owner = null)
     {
-        enum sql = text(
-            "INSERT OR IGNORE INTO ", rooms_table,
+        enum sql = (
+            "INSERT OR IGNORE INTO " ~ rooms_table ~
             "(room, type, owner) VALUES(?, ?, ?);"
         );
         const type = owner !is null ? RoomType._private : RoomType._public;
-        query(sql, [room_name, text(cast(int) type), owner]);
+        string[3] parameters = [room_name, (cast(int) type).text, owner];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -935,16 +975,17 @@ final class Database
     bool del_room(string room_name)
     {
         // Only remove public rooms with no tickers
-        enum sql = text(
-            "DELETE FROM ", rooms_table,
-            " WHERE room = ? AND (",
-            "  type != ? OR NOT EXISTS (",
-            "   SELECT 1 FROM ", tickers_table,
-            "   WHERE room = ", rooms_table, ".room",
-            "  )",
+        enum sql = (
+            "DELETE FROM " ~ rooms_table ~
+            " WHERE room = ? AND (" ~
+            "  type != ? OR NOT EXISTS (" ~
+            "   SELECT 1 FROM " ~ tickers_table ~
+            "   WHERE room = " ~ rooms_table ~ ".room" ~
+            "  )" ~
             " );"
         );
-        query(sql, [room_name, text(cast(int) RoomType._public)]);
+        string[2] parameters = [room_name, (cast(int) RoomType._public).text];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -955,10 +996,11 @@ final class Database
 
     RoomType get_room_type(string room_name)
     {
-        enum sql = text(
-            "SELECT type FROM ", rooms_table, " WHERE room = ?;"
+        enum sql = (
+            "SELECT type FROM " ~ rooms_table ~ " WHERE room = ?;"
         );
-        const res = query(sql, [room_name]);
+        string[1] parameters = [room_name];
+        const res = query(sql, parameters);
         if (res.length > 0)
             return cast(RoomType) res[0][0].to!int;
         return RoomType.non_existent;
@@ -966,24 +1008,25 @@ final class Database
 
     string[] public_rooms()
     {
-        enum sql = text(
-            "SELECT r.room FROM ", rooms_table, " r",
+        enum sql = (
+            "SELECT r.room FROM " ~ rooms_table ~ " r" ~
             " WHERE r.type = ?;"
         );
+        string[1] parameters = [(cast(uint) RoomType._public).text];
 
         Appender!(string[]) rooms;
-        foreach (ref record; query(sql, [text(cast(uint) RoomType._public)]))
-            rooms ~= record[0];
+        foreach (ref record; query(sql, parameters)) rooms ~= record[0];
         return rooms[];
     }
 
     string[] owned_rooms(string username)
     {
-        enum sql = text(
-            "SELECT r.room FROM ", rooms_table, " r",
+        enum sql = (
+            "SELECT r.room FROM " ~ rooms_table ~ " r" ~
             " WHERE r.type != ? AND r.owner = ?;"
         );
-        const res = query(sql, [text(cast(uint) RoomType._public), username]);
+        string[2] parameters = [(cast(uint) RoomType._public).text, username];
+        const res = query(sql, parameters);
 
         Appender!(string[]) rooms;
         foreach (ref record; res) rooms ~= record[0];
@@ -992,34 +1035,47 @@ final class Database
 
     string[] member_rooms(RoomMemberType type)(string username)
     {
-        Appender!string sql;
-        Appender!(string[]) parameters;
-
-        sql ~= text(
-            "SELECT r.room FROM ", rooms_table, " r",
-            " JOIN ", room_members_table, " m ON r.room = m.room",
-            " WHERE r.type != ? AND m.username = ?"
-        );
-        parameters ~= [text(cast(uint) RoomType._public), username];
+        string[][] res;
 
         if (type != RoomMemberType.any) {
-            sql ~= " AND m.type = ?";
-            parameters ~= text(cast(uint) type);
+            enum sql = (
+                "SELECT r.room FROM " ~ rooms_table ~ " r" ~
+                " JOIN " ~ room_members_table ~ " m ON r.room = m.room" ~
+                " WHERE r.type != ? AND m.username = ? AND m.type = ?;"
+            );
+            string[3] parameters = [
+                (cast(uint) RoomType._public).text, username,
+                (cast(uint) type).text
+            ];
+            res = query(sql, parameters);
+        }
+        else {
+            enum sql = (
+                "SELECT r.room FROM " ~ rooms_table ~ " r" ~
+                " JOIN " ~ room_members_table ~ " m ON r.room = m.room" ~
+                " WHERE r.type != ? AND m.username = ?;"
+            );
+            string[2] parameters = [
+                (cast(uint) RoomType._public).text, username
+            ];
+            res = query(sql, parameters);
         }
 
         Appender!(string[]) rooms;
-        foreach (ref record; query(sql[], parameters[])) rooms ~= record[0];
+        foreach (ref record; res) rooms ~= record[0];
         return rooms[];
     }
 
     bool grant_room_membership(string room_name, string username)
     {
-        enum sql = text(
-            "INSERT OR IGNORE INTO ", room_members_table,
+        enum sql = (
+            "INSERT OR IGNORE INTO " ~ room_members_table ~
             "(room, username, type) VALUES(?, ?, ?);"
         );
-        enum type = text(cast(int) RoomMemberType.normal);
-        query(sql, [room_name, username, type]);
+        string[3] parameters = [
+            room_name, username, (cast(int) RoomMemberType.normal).text
+        ];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -1033,12 +1089,14 @@ final class Database
 
     bool revoke_room_membership(string room_name, string username)
     {
-        enum sql = text(
-            "DELETE FROM ", room_members_table,
+        enum sql = (
+            "DELETE FROM " ~ room_members_table ~
             " WHERE room = ? AND username = ? AND type != ?;"
         );
-        enum type = text(cast(int) RoomMemberType.operator);
-        query(sql, [room_name, username, type]);
+        string[3] parameters = [
+            room_name, username, (cast(int) RoomMemberType.operator).text
+        ];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -1052,12 +1110,13 @@ final class Database
 
     bool grant_room_operatorship(string room_name, string username)
     {
-        enum sql = text(
-            "UPDATE ", room_members_table, " SET type = ?",
+        enum sql = (
+            "UPDATE " ~ room_members_table ~ " SET type = ?" ~
             " WHERE room = ? AND username = ? AND type != ?;"
         );
-        enum type = text(cast(int) RoomMemberType.operator);
-        query(sql, [type, room_name, username, type]);
+        enum type = (cast(int) RoomMemberType.operator).text;
+        string[4] parameters = [type, room_name, username, type];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -1071,13 +1130,14 @@ final class Database
 
     bool revoke_room_operatorship(string room_name, string username)
     {
-        enum sql = text(
-            "UPDATE ", room_members_table, " SET type = ?",
+        enum sql = (
+            "UPDATE " ~ room_members_table ~ " SET type = ?" ~
             " WHERE room = ? AND username = ? AND type = ?;"
         );
-        enum new_type = text(cast(int) RoomMemberType.normal);
-        enum old_type = text(cast(int) RoomMemberType.operator);
-        query(sql, [new_type, room_name, username, old_type]);
+        enum new_type = (cast(int) RoomMemberType.normal).text;
+        enum old_type = (cast(int) RoomMemberType.operator).text;
+        string[4] parameters = [new_type, room_name, username, old_type];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -1091,37 +1151,39 @@ final class Database
 
     bool can_access_room(string room_name, string username)
     {
-        enum sql = text(
-            "SELECT 1 FROM ", rooms_table, " WHERE room = ? AND owner = ?",
-            " UNION ALL ",
-            "SELECT 1 FROM ", room_members_table,
+        enum sql = (
+            "SELECT 1 FROM " ~ rooms_table ~ " WHERE room = ? AND owner = ?" ~
+            " UNION ALL " ~
+            "SELECT 1 FROM " ~ room_members_table ~
             " WHERE room = ? AND username = ?;"
         );
-        const res = query(sql, [room_name, username, room_name, username]);
+        string[4] parameters = [room_name, username, room_name, username];
+        const res = query(sql, parameters);
         return res.length > 0;
     }
 
     string get_room_owner(string room_name)
     {
-        enum sql = text(
-            "SELECT owner FROM ", rooms_table, " WHERE room = ? AND type = ?;"
+        enum sql = (
+            "SELECT owner FROM " ~ rooms_table ~
+            " WHERE room = ? AND type = ?;"
         );
-        const res = query(sql, [room_name, text(cast(int) RoomType._private)]);
+        string[2] parameters = [room_name, (cast(int) RoomType._private).text];
+        const res = query(sql, parameters);
         return res.length > 0 ? res[0][0] : null;
     }
 
     RoomMemberType get_room_member_type(string room_name, string username)
     {
-        enum sql = text(
-            "SELECT m.type FROM ", room_members_table, " m",
-            " JOIN ", rooms_table, " r ON m.room = r.room",
+        enum sql = (
+            "SELECT m.type FROM " ~ room_members_table ~ " m" ~
+            " JOIN " ~ rooms_table ~ " r ON m.room = r.room" ~
             " WHERE r.room = ? AND r.type = ? AND m.username = ?;"
         );
-        const res = query(sql, [
-            room_name,
-            text(cast(int) RoomType._private),
-            username
-        ]);
+        string[3] parameters = [
+            room_name, (cast(int) RoomType._private).text, username
+        ];
+        const res = query(sql, parameters);
         if (res.length > 0)
             return cast(RoomMemberType) res[0][0].to!int;
         return RoomMemberType.non_existent;
@@ -1129,43 +1191,54 @@ final class Database
 
     string[] room_members(RoomMemberType type)(string room_name)
     {
-        Appender!string sql;
-        Appender!(string[]) parameters;
-
-        sql ~= text(
-            "SELECT m.username FROM ", room_members_table, " m",
-            " JOIN ", rooms_table, " r ON m.room = r.room",
-            " WHERE r.room = ? AND r.type = ?"
-        );
-        parameters ~= [room_name, text(cast(int) RoomType._private)];
+        string[][] res;
 
         if (type != RoomMemberType.any) {
-            sql ~= " AND m.type = ?";
-            parameters ~= text(cast(int) type);
+            enum sql = (
+                "SELECT m.username FROM " ~ room_members_table ~ " m" ~
+                " JOIN " ~ rooms_table ~ " r ON m.room = r.room" ~
+                " WHERE r.room = ? AND r.type = ? AND m.type = ?;"
+            );
+            string[3] parameters = [
+                room_name, (cast(int) RoomType._private).text,
+                (cast(int) type).text
+            ];
+            res = query(sql, parameters);
         }
-        sql ~= ";";
+        else {
+            enum sql = (
+                "SELECT m.username FROM " ~ room_members_table ~ " m" ~
+                " JOIN " ~ rooms_table ~ " r ON m.room = r.room" ~
+                " WHERE r.room = ? AND r.type = ?;"
+            );
+            string[2] parameters = [
+                room_name, (cast(int) RoomType._private).text
+            ];
+            res = query(sql, parameters);
+        }
 
         Appender!(string[]) members;
-        foreach (ref record; query(sql[], parameters[])) members ~= record[0];
+        foreach (ref record; res) members ~= record[0];
         return members[];
     }
 
     bool add_ticker(string room_name, string username, string content)
     {
-        enum check_sql = text(
-            "SELECT 1 FROM ", tickers_table,
+        enum check_sql = (
+            "SELECT 1 FROM " ~ tickers_table ~
             " WHERE room = ? AND username = ? AND content = ?;"
         );
-        enum add_sql = text(
-            "REPLACE INTO ", tickers_table,
+        enum add_sql = (
+            "REPLACE INTO " ~ tickers_table ~
             "(room, username, content) VALUES(?, ?, ?);"
         );
-        const res = query(check_sql, [room_name, username, content]);
+        string[3] parameters = [room_name, username, content];
+        const res = query(check_sql, parameters);
 
         if (res.length > 0)
             return false;
 
-        query(add_sql, [room_name, username, content]);
+        query(add_sql, parameters);
         if (log_db) writeln(
             "[DB] Added user ", blue, username, norm, "'s ticker to room ",
             blue, room_name, norm
@@ -1175,10 +1248,12 @@ final class Database
 
     bool del_ticker(string room_name, string username)
     {
-        enum sql = text(
-            "DELETE FROM ", tickers_table, " WHERE room = ? AND username = ?;"
+        enum sql = (
+            "DELETE FROM " ~ tickers_table ~
+            " WHERE room = ? AND username = ?;"
         );
-        query(sql, [room_name, username]);
+        string[2] parameters = [room_name, username];
+        query(sql, parameters);
 
         if (changes() == 0)
             return false;
@@ -1192,24 +1267,26 @@ final class Database
 
     bool del_user_tickers(RoomType type)(string username)
     {
-        Appender!string sql;
-        Appender!(string[]) parameters;
-
-        sql ~= text(
-            "DELETE FROM ", tickers_table, " WHERE rowid IN (",
-            " SELECT t.rowid FROM ", tickers_table, " t",
-            " JOIN ", rooms_table, " r ON t.room = r.room",
-            " WHERE t.username = ?"
-        );
-        parameters ~= username;
-
         if (type != RoomType.any) {
-            sql ~= " AND r.type = ?";
-            parameters ~= text(cast(int) type);
+            enum sql = (
+                "DELETE FROM " ~ tickers_table ~ " WHERE rowid IN (" ~
+                " SELECT t.rowid FROM " ~ tickers_table ~ " t" ~
+                " JOIN " ~ rooms_table ~ " r ON t.room = r.room" ~
+                " WHERE t.username = ? AND r.type = ?);"
+            );
+            string[2] parameters = [username, (cast(int) type).text];
+            query(sql, parameters);
         }
-        sql ~= ");";
-
-        query(sql[], parameters[]);
+        else {
+            enum sql = (
+                "DELETE FROM " ~ tickers_table ~ " WHERE rowid IN (" ~
+                " SELECT t.rowid FROM " ~ tickers_table ~ " t" ~
+                " JOIN " ~ rooms_table ~ " r ON t.room = r.room" ~
+                " WHERE t.username = ?);"
+            );
+            string[1] parameters = [username];
+            query(sql, parameters);
+        }
 
         if (changes() == 0)
             return false;
@@ -1225,15 +1302,16 @@ final class Database
         if (num_room_tickers(room_name) <= max_room_tickers)
             return false;
 
-        enum sql = text(
-            "DELETE FROM ", tickers_table, " WHERE rowid IN (",
-            " SELECT rowid FROM ", tickers_table,
-            " WHERE room = ?",
-            " ORDER BY rowid DESC",
-            " LIMIT -1 OFFSET ?",
-            ");",
+        enum sql = (
+            "DELETE FROM " ~ tickers_table ~ " WHERE rowid IN (" ~
+            " SELECT rowid FROM " ~ tickers_table ~
+            " WHERE room = ?" ~
+            " ORDER BY rowid DESC" ~
+            " LIMIT -1 OFFSET ?" ~
+            ");"
         );
-        query(sql, [room_name, max_room_tickers.text]);
+        string[2] parameters = [room_name, max_room_tickers.text];
+        query(sql, parameters);
 
         const num_deleted = changes();
         if (num_deleted == 0)
@@ -1248,14 +1326,14 @@ final class Database
 
     RoomTicker[] room_tickers(string room_name)
     {
-        Appender!(RoomTicker[]) tickers;
-        enum sql = text(
-            "SELECT username, content FROM ", tickers_table,
+        enum sql = (
+            "SELECT username, content FROM " ~ tickers_table ~
             " WHERE room = ?"
         );
+        string[1] parameters = [room_name];
 
-        const res = query(sql, [room_name]);
-        foreach (ref record; res) {
+        Appender!(RoomTicker[]) tickers;
+        foreach (ref record; query(sql, parameters)) {
             const username = record[0], content = record[1];
             tickers ~= RoomTicker(room_name, username, content);
         }
@@ -1264,24 +1342,29 @@ final class Database
 
     RoomTicker[] user_tickers(RoomType type)(string username)
     {
-        Appender!string sql;
-        Appender!(string[]) parameters;
-
-        sql ~= text(
-            "SELECT t.room, t.content FROM ", tickers_table, " t",
-            " JOIN ", rooms_table, " r ON t.room = r.room",
-            " WHERE t.username = ?"
-        );
-        parameters ~= username;
+        string[][] res;
 
         if (type != RoomType.any) {
-            sql ~= " AND r.type = ?";
-            parameters ~= text(cast(int) type);
+            enum sql = (
+                "SELECT t.room, t.content FROM " ~ tickers_table ~ " t" ~
+                " JOIN " ~ rooms_table ~ " r ON t.room = r.room" ~
+                " WHERE t.username = ? AND r.type = ?;"
+            );
+            string[2] parameters = [username, (cast(int) type).text];
+            res = query(sql, parameters);
         }
-        sql ~= ";";
+        else {
+            enum sql = (
+                "SELECT t.room, t.content FROM " ~ tickers_table ~ " t" ~
+                " JOIN " ~ rooms_table ~ " r ON t.room = r.room" ~
+                " WHERE t.username = ?;"
+            );
+            string[1] parameters = [username];
+            res = query(sql, parameters);
+        }
 
         Appender!(RoomTicker[]) tickers;
-        foreach (ref record; query(sql[], parameters[])) {
+        foreach (ref record; res) {
             const room_name = record[0], content = record[1];
             tickers ~= RoomTicker(room_name, username, content);
         }
@@ -1290,10 +1373,11 @@ final class Database
 
     ulong num_room_tickers(string room_name)
     {
-        enum sql = text(
-            "SELECT COUNT(1) FROM ", tickers_table, " WHERE room = ?;"
+        enum sql = (
+            "SELECT COUNT(1) FROM " ~ tickers_table ~ " WHERE room = ?;"
         );
-        const res = query(sql, [room_name]);
+        string[1] parameters = [room_name];
+        const res = query(sql, parameters);
         return res.length > 0 ? res[0][0].to!ulong : 0;
     }
 
