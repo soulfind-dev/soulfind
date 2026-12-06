@@ -13,9 +13,9 @@ import soulfind.defines : blue, default_port, dim, kick_duration,
                           norm, red, RoomMemberType, RoomType,
                           search_dist_interval, SearchFilterType,
                           server_username;
+import soulfind.log : Category, Log, log, logged;
 import soulfind.server.cmdhandler : CommandHandler;
 import soulfind.server.conns : UserConnection, UserConnections;
-import soulfind.server.log : Log, log_msg_codes, log_msg_out, log_msg_tx;
 import soulfind.server.messages;
 import soulfind.server.pm : PM;
 import soulfind.server.room : GlobalRoom, Room;
@@ -25,7 +25,6 @@ import std.array : Appender;
 import std.conv : text;
 import std.datetime : Clock, ClockType, MonoTime, SysTime, UTC;
 import std.random : unpredictableSeed;
-import std.stdio : writeln;
 
 private struct QueuedSearch
 {
@@ -808,15 +807,16 @@ final class Server
         foreach (ref room; member_rooms) send_operators_msg(room.name);
     }
 
-    void send_to_joined_rooms(string sender_username, scope SMessage msg)
+    void send_to_joined_rooms(Log logging = Log.all)(string sender_username,
+                                                     scope SMessage msg)
     {
-        if (log_msg_out && msg.code in log_msg_codes) {
-            writeln(
-                "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
-                msg.code, ") to rooms joined by user ", blue, sender_username,
-                norm, "..."
+        if (logging != Log.disabled && msg.code.logged) {
+            log!(Category.t)(
+                "Transmit => ", blue, msg.name, norm, " (code ", msg.code,
+                ") to rooms joined by user ", blue, sender_username, norm,
+                "..."
             );
-            if (log_msg_tx) writeln(dim, msg.hex, norm);
+            if (logging != Log.redacted) log!(Category.tx)(dim, msg.hex, norm);
         }
 
         foreach (ref user; users)
@@ -856,18 +856,18 @@ final class Server
         return users.length;
     }
 
-    void send_to_all(Log log = Log.all)(scope SMessage msg,
-                                        bool[string] excluded_users = null)
+    void send_to_all(Log logging = Log.all)(scope SMessage msg,
+                                            bool[string] excluded_users = null)
     {
         if (users.length == 0)
             return;
 
-        if (log != Log.disabled && log_msg_out && msg.code in log_msg_codes) {
-            writeln(
-                "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
-                msg.code, ") to all users..."
+        if (logging != Log.disabled && msg.code.logged) {
+            log!(Category.t)(
+                "Transmit => ", blue, msg.name, norm, " (code ", msg.code,
+                ") to all users..."
             );
-            if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
+            if (logging != Log.redacted) log!(Category.tx)(dim, msg.hex, norm);
         }
 
         foreach (ref user; users)
@@ -875,16 +875,16 @@ final class Server
                 user.send_message!(Log.disabled)(msg);
     }
 
-    void send_to_watching(Log log = Log.all)(string sender_username,
-                                             scope SMessage msg)
+    void send_to_watching(Log logging = Log.all)(string sender_username,
+                                                 scope SMessage msg)
     {
-        if (log != Log.disabled && log_msg_out && msg.code in log_msg_codes) {
-            writeln(
-                "[MSG] Transmit => ", blue, msg.name, norm, " (code ",
+        if (logging != Log.disabled && msg.code.logged) {
+            log!(Category.t)(
+                "Transmit => ", blue, msg.name, norm, " (code ",
                 msg.code, ") to users watching user ", blue, sender_username,
                 norm, "..."
             );
-            if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
+            if (logging != Log.redacted) log!(Category.tx)(dim, msg.hex, norm);
         }
 
         foreach (ref user; users)

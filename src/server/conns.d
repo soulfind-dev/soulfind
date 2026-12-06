@@ -8,9 +8,8 @@ module soulfind.server.conns;
 import soulfind.defines : blue, bold, conn_backlog_length, conn_buffer_size,
                           dim, max_in_msg_size, norm, red,
                           user_check_interval, VERSION;
+import soulfind.log : Category, Log, log, logged;
 import soulfind.pwhash : process_password_tasks;
-import soulfind.server.log : Log, log_conn, log_msg_codes, log_msg_in,
-                             log_msg_out, log_msg_tx;
 import soulfind.server.messages : SMessage;
 import soulfind.server.msghandler : MessageHandler;
 import soulfind.server.select : DefaultSelector, SelectEvent, Selector;
@@ -23,7 +22,6 @@ import std.datetime : MonoTime, msecs;
 import std.socket : InternetAddress, Socket, socket_t, SocketAcceptException,
                     SocketOption, SocketOptionLevel, SocketOSException,
                     SocketShutdown, TcpSocket, UdpSocket;
-import std.stdio : writeln;
 
 final class UserConnections
 {
@@ -51,7 +49,7 @@ final class UserConnections
                 import core.sys.posix.unistd : getpid;
             return getpid;
         }
-        writeln(
+        log(
             red, "\&hearts;", norm, " ", bold, "Soulfind", " ", VERSION,
             norm, " process ", process_id, " listening on port ", port
         );
@@ -116,7 +114,7 @@ final class UserConnections
         auto sock_handle = conn.sock.handle;
         auto user = sock_handle in sock_users;
         if (user !is null) {
-            if (log_conn) writeln(
+            log!(Category.conn)(
                 "[Conn] Closing connection to user ", red, user.username, norm
             );
             sock_users.remove(sock_handle);
@@ -140,8 +138,8 @@ final class UserConnections
         }
         catch (SocketOSException e) {
             enum min_port = 1024;
-            writeln("Unable to bind socket to port ", port);
-            if (port < min_port) writeln(
+            log("Unable to bind socket to port ", port);
+            if (port < min_port) log(
                 "Are you trying to use a port less than ", min_port,
                 " while running as a user?"
             );
@@ -164,7 +162,7 @@ final class UserConnections
             if (!sock.isAlive)
                 break;
 
-            if (log_conn) writeln("[Conn] Connection attempt accepted");
+            log!(Category.conn)("Connection attempt accepted");
 
             sock_users[sock.handle] = new User(
                 server, new UserConnection(sock, selector, msg_handler)
@@ -221,25 +219,25 @@ final class UserConnection
         return true;
     }
 
-    void send_message(Log log = Log.all)(scope SMessage msg,
-                                         string target_username)
+    void send_message(Log logging = Log.all)(scope SMessage msg,
+                                             string target_username)
     {
         const code = msg.code;
         const msg_buf = msg.bytes;
         const msg_len = msg_buf.length;
         const offset = out_buf.length;
 
-        if (log == Log.redacted) target_username = "[ redacted ]";
-        if (log != Log.disabled && log_msg_out && code in log_msg_codes) {
-            writeln(
+        if (logging == Log.redacted) target_username = "[ redacted ]";
+        if (logging != Log.disabled && code.logged) {
+            log!(Category.t)(
                 "[MSG] Transmit -> ", blue, msg.name, norm, " (code ", code,
                 ") -> to user ", blue, target_username, norm
             );
-            if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
+            if (logging != Log.redacted) log!(Category.tx)(dim, msg.hex, norm);
         }
 
         if (msg_len > uint.max) {
-            writeln(
+            log(
                 "Message ", red, msg.name, norm, " (code ", code,
                 ") of ", msg_len, " bytes to user ", blue, target_username,
                 norm, " is too large, not sending"
@@ -273,8 +271,8 @@ final class UserConnection
                 in_msg_size = in_buf.read!(uint, Endian.littleEndian);
             }
             if (in_msg_size < 0 || in_msg_size > max_in_msg_size) {
-                if (log_msg_in) writeln(
-                    "[MSG] Received unexpected message size ", in_msg_size,
+                log!(Category.r)(
+                    "Received unexpected message size ", in_msg_size,
                     " from user ", blue, target_user.username, norm,
                     ", disconnecting them"
                 );
@@ -328,7 +326,7 @@ final class UserConnection
         sock.blocking = false;
 
         selector.register(sock.handle, SelectEvent.read);
-        if (log_conn) writeln("[Conn] Registered connection socket");
+        log!(Category.conn)("Registered connection socket");
     }
 
     private void enable_keep_alive()
@@ -418,9 +416,7 @@ final class UserConnection
         sock.close();
         sock = null;
 
-        if (log_conn) writeln(
-            "[Conn] Unregistered and closed connection socket"
-        );
+        log!(Category.conn)("Unregistered and closed connection socket");
     }
 
     private bool handle_message(User target_user)

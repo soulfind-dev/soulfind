@@ -7,15 +7,15 @@ module soulfind.db;
 @safe:
 
 import soulfind.defines : blue, default_max_users, default_motd, default_port,
-                          default_private_mode, log_db, max_room_tickers, norm,
+                          default_private_mode, max_room_tickers, norm,
                           RoomMemberType, RoomTicker, RoomType,
                           SearchFilterType, UserStats;
+import soulfind.log : Category, log;
 import std.array : Appender;
 import std.conv : ConvException, text, to;
 import std.datetime : Clock, Duration, SysTime, UTC;
 import std.file : exists, remove, rename;
 import std.path : absolutePath, buildNormalizedPath;
-import std.stdio : writeln;
 import std.string : fromStringz, join, toStringz;
 
 extern (C) {
@@ -99,10 +99,8 @@ final class Database
     {
         this.db_filename = filename.absolutePath.buildNormalizedPath;
 
-        if (log_db) {
-            writeln("[DB] Using SQLite ", sqlite_version);
-            writeln("[DB] Using database: ", db_filename);
-        }
+        log!(Category.db)("Using SQLite ", sqlite_version);
+        log!(Category.db)("Using database: ", db_filename);
 
         // Soulfind is single-threaded. Disable SQLite mutexes for a slight
         // performance improvement.
@@ -217,7 +215,7 @@ final class Database
 
     ~this()
     {
-        if (log_db) writeln("[DB] Shutting down...");
+        log!(Category.db)("Shutting down...");
         close();
         shutdown();
     }
@@ -228,21 +226,21 @@ final class Database
     private void check_integrity()
     {
         bool integrity_success;
-        if (log_db) writeln("[DB] Checking database integrity");
+        log!(Category.db)("Checking database integrity");
 
         foreach (ref record; query("PRAGMA integrity_check;")) {
             const result = record[0];
             if (result == "ok") {
                 integrity_success = true;
-                if (log_db) writeln("[DB] Integrity check result: ", result);
+                log!(Category.db)("Integrity check result: ", result);
                 continue;
             }
             integrity_success = false;
-            writeln("[DB] Integrity issue detected: ", result);
+            log("Integrity issue detected: ", result);
         }
         foreach (ref record; query("PRAGMA foreign_key_check;")) {
             integrity_success = false;
-            writeln("[DB] Foreign key issue detected: ", record.join(", "));
+            log("Foreign key issue detected: ", record.join(", "));
         }
 
         if (!integrity_success) raise_sql_error();
@@ -297,7 +295,7 @@ final class Database
     {
         const normalized_filename = filename.absolutePath.buildNormalizedPath;
         if (normalized_filename == db_filename) {
-            writeln("Backup path must not match the main database path");
+            log("Backup path must not match the main database path");
             return false;
         }
 
@@ -309,10 +307,10 @@ final class Database
             query(sql, [tmp_filename]);
             rename(tmp_filename, normalized_filename);
 
-            writeln("Database backed up to ", normalized_filename);
+            log("Database backed up to ", normalized_filename);
         }
         catch (Exception e) {
-            writeln(
+            log(
                 "Failed to back up database to ", normalized_filename, ": ",
                 e.msg
             );
@@ -369,9 +367,7 @@ final class Database
         );
         query(sql, [option, value]);
 
-        if (log_db) writeln(
-            "[DB] Updated config value ", option, " to ", value
-        );
+        log!(Category.db)("Updated config value ", option, " to ", value);
     }
 
     ushort server_port()
@@ -449,8 +445,8 @@ final class Database
         );
         query(sql, [text(cast(uint) type), phrase]);
 
-        if (log_db) writeln(
-            "[DB] Filtered search phrase ", phrase, " ",
+        log!(Category.db)(
+            "Filtered search phrase ", phrase, " ",
             type == SearchFilterType.server ? "server" : "client", "-side"
         );
         return true;
@@ -467,8 +463,8 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Unfiltered search phrase ", phrase, " ",
+        log!(Category.db)(
+            "Unfiltered search phrase ", phrase, " ",
             type == SearchFilterType.server ? "server" : "client", "-side"
         );
         return true;
@@ -485,9 +481,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Made user ", blue, username, norm, " unsearchable"
-        );
+        log!(Category.db)("Made user ", blue, username, norm, " unsearchable");
         return true;
     }
 
@@ -502,9 +496,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Made user ", blue, username, norm, " searchable"
-        );
+        log!(Category.db)("Made user ", blue, username, norm, " searchable");
         return true;
     }
 
@@ -584,7 +576,8 @@ final class Database
             return false;
 
         query("PRAGMA optimize;");
-        if (log_db) writeln("[DB] Added new user ", blue, username, norm);
+
+        log!(Category.db)("Added new user ", blue, username, norm);
         return true;
     }
 
@@ -596,7 +589,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln("[DB] Removed user ", blue, username, norm);
+        log!(Category.db)("Removed user ", blue, username, norm);
         return true;
     }
 
@@ -618,8 +611,8 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Updated user ", blue, username, norm, "'s password"
+        log!(Category.db)(
+            "Updated user ", blue, username, norm, "'s password"
         );
         return true;
     }
@@ -650,7 +643,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln("[DB] Added admin ", blue, username, norm);
+        log!(Category.db)("Added admin ", blue, username, norm);
         return true;
     }
 
@@ -665,7 +658,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln("[DB] Removed admin ", blue, username, norm);
+        log!(Category.db)("Removed admin ", blue, username, norm);
         return true;
     }
 
@@ -707,9 +700,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Added privileges to user ", blue, username, norm
-        );
+        log!(Category.db)("Added privileges to user ", blue, username, norm);
         return true;
     }
 
@@ -729,18 +720,12 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) {
-            if (duration == Duration.max)
-                writeln(
-                    "[DB] Removed all privileges from user ", blue, username,
-                    norm
-                );
-            else
-                writeln(
-                    "[DB] Removed some privileges from user ", blue, username,
-                    norm
-                );
-        }
+        if (duration == Duration.max) log!(Category.db)(
+            "Removed all privileges from user ", blue, username, norm
+        );
+        else log!(Category.db)(
+            "Removed some privileges from user ", blue, username, norm
+        );
         return true;
     }
 
@@ -784,7 +769,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln("[DB] Banned user ", blue, username, norm);
+        log!(Category.db)("Banned user ", blue, username, norm);
         return true;
     }
 
@@ -799,7 +784,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln("[DB] Unbanned user ", blue, username, norm);
+        log!(Category.db)("Unbanned user ", blue, username, norm);
         return true;
     }
 
@@ -886,9 +871,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Updated user ", blue, username, norm, "'s stats"
-        );
+        log!(Category.db)("Updated user ", blue, username, norm, "'s stats");
         return true;
     }
 
@@ -941,7 +924,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln("[DB] Added room ", blue, room_name, norm);
+        log!(Category.db)("Added room ", blue, room_name, norm);
         return true;
     }
 
@@ -962,7 +945,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln("[DB] Removed room ", blue, room_name, norm);
+        log!(Category.db)("Removed room ", blue, room_name, norm);
         return true;
     }
 
@@ -1037,9 +1020,9 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Added member ", blue, username, norm, " to room ",
-            blue, room_name, norm
+        log!(Category.db)(
+            "Added member ", blue, username, norm, " to room ", blue,
+            room_name, norm
         );
         return true;
     }
@@ -1056,9 +1039,9 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Removed member ", blue, username, norm, " from room ",
-            blue, room_name, norm
+        log!(Category.db)(
+            "Removed member ", blue, username, norm, " from room ", blue,
+            room_name, norm
         );
         return true;
     }
@@ -1075,9 +1058,9 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Granted user ", blue, username, norm,
-            " operatorship in room ", blue, room_name, norm
+        log!(Category.db)(
+            "Granted user ", blue, username, norm, " operatorship in room ",
+            blue, room_name, norm
         );
         return true;
     }
@@ -1095,9 +1078,9 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Revoked user ", blue, username, norm,
-            "'s operatorship in room ", blue, room_name, norm
+        log!(Category.db)(
+            "Revoked user ", blue, username, norm, "'s operatorship in room ",
+            blue, room_name, norm
         );
         return true;
     }
@@ -1179,9 +1162,9 @@ final class Database
             return false;
 
         query(add_sql, [room_name, username, content]);
-        if (log_db) writeln(
-            "[DB] Added user ", blue, username, norm, "'s ticker to room ",
-            blue, room_name, norm
+        log!(Category.db)(
+            "Added user ", blue, username, norm, "'s ticker to room ", blue,
+            room_name, norm
         );
         return true;
     }
@@ -1196,8 +1179,8 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Removed user ", blue, username, norm, "'s ticker from room ",
+        log!(Category.db)(
+            "Removed user ", blue, username, norm, "'s ticker from room ",
             blue, room_name, norm
         );
         return true;
@@ -1227,9 +1210,7 @@ final class Database
         if (changes() == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Removed user ", blue, username, norm, "'s tickers"
-        );
+        log!(Category.db)("Removed user ", blue, username, norm, "'s tickers");
         return true;
     }
 
@@ -1252,8 +1233,8 @@ final class Database
         if (num_deleted == 0)
             return false;
 
-        if (log_db) writeln(
-            "[DB] Removed ", num_deleted.text, " excessive tickers from room ",
+        log!(Category.db)(
+            "Removed ", num_deleted.text, " excessive tickers from room ",
             blue, room_name, norm
         );
         return true;
@@ -1321,9 +1302,9 @@ final class Database
         const error_string = error_string(error_code);
 
         if (query !is null) {
-            writeln("DB: Query [", query, "]");
-            writeln("DB: Parameters [", parameters.join(", "), "]");
-            writeln("DB: Result code ", res, ".\n\n", error_msg, "\n");
+            log("DB: Query [", query, "]");
+            log("DB: Parameters [", parameters.join(", "), "]");
+            log("DB: Result code ", res, ".\n\n", error_msg, "\n");
         }
 
         throw new DatabaseException(
