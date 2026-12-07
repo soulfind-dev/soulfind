@@ -12,7 +12,6 @@ import soulfind.defines : default_db_filename, exit_message;
 import soulfind.setup.log : enable_log_categories;
 import soulfind.setup.setup : Setup;
 import soulfind.signal : setup_signal_handler;
-import std.conv : text;
 import std.stdio : writeln;
 
 int main(string[] args)
@@ -24,16 +23,14 @@ int main(string[] args)
 
     auto options = [
         CommandOption(
-            "d", "database", text(
-                "Database path (default: ", default_db_filename, ")."
+            "d", "database", (
+                "Database path (default: " ~ default_db_filename ~ ")."
             ),
             (values) { db_filename = values[0]; },
             "path"
         ),
         CommandOption(
-            "b", "backup", text(
-                "Back up database to file path."
-            ),
+            "b", "backup", "Back up database to file path.",
             (values) { db_backup_filename = values[0]; },
             "path"
         ),
@@ -52,7 +49,6 @@ int main(string[] args)
         )
     ];
 
-    setup_signal_handler();
     setup_console();
 
     try {
@@ -72,6 +68,8 @@ int main(string[] args)
         print_help("Soulfind server management tool", options);
         return 0;
     }
+
+    setup_signal_handler();
 
     int exit_code;
     auto setup = new Setup(db_filename);

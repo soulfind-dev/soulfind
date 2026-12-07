@@ -36,8 +36,11 @@ struct VerifyPasswordResult
     uint  iterations;
 }
 
-shared static this()
+private void init_pool()
 {
+    if (pool !is null)
+        return;
+
     pool = new TaskPool(totalCPUs > 1 ? totalCPUs - 1 : 1);
     pool.isDaemon = true;
 }
@@ -87,6 +90,8 @@ void hash_password_async(string password, string salt, uint iterations,
 {
     auto cancel = new shared bool;
     auto task = task!hash_password_task(cancel, password, salt, iterations);
+
+    init_pool();
     pool.put(task);
     hash_password_tasks[callback] = task;
 }
@@ -140,6 +145,8 @@ void verify_password_async(string hash, string password,
 {
     auto cancel = new shared bool;
     auto task = task!verify_password_task(cancel, hash, password);
+
+    init_pool();
     pool.put(task);
     verify_password_tasks[callback] = task;
 }

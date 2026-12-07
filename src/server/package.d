@@ -13,7 +13,7 @@ import soulfind.server.conns : increase_fd_limit;
 import soulfind.server.log : enable_log_categories;
 import soulfind.server.server : Server;
 import soulfind.signal : setup_signal_handler;
-import std.conv : text, to;
+import std.conv : to;
 import std.stdio : writeln;
 
 int main(string[] args)
@@ -25,8 +25,8 @@ int main(string[] args)
 
     auto options = [
         CommandOption(
-            "d", "database", text(
-                "Database path (default: ", default_db_filename, ")."
+            "d", "database", (
+                "Database path (default: " ~ default_db_filename ~ ")."
             ),
             (values) { db_filename = values[0]; },
             "path"
@@ -51,7 +51,6 @@ int main(string[] args)
         )
     ];
 
-    setup_signal_handler();
     setup_console();
 
     try {
@@ -72,6 +71,7 @@ int main(string[] args)
         return 0;
     }
 
+    setup_signal_handler();
     increase_fd_limit();
 
     auto server = new Server(db_filename);

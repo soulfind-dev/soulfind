@@ -6,7 +6,6 @@ module soulfind.cli;
 @safe:
 
 import soulfind.defines : VERSION;
-import std.array : Appender;
 import std.stdio : writeln;
 
 enum s_prefix        = "-";
@@ -100,8 +99,7 @@ void parse_args(string[] args, CommandOption[] options)
 
 void print_help(string description, CommandOption[] options)
 {
-    Appender!string output;
-    output ~= description;
+    auto output = description;
 
     size_t s_max;
     size_t l_max;
@@ -141,7 +139,7 @@ void print_help(string description, CommandOption[] options)
 
         output ~= option.description;
     }
-    writeln(output[]);
+    writeln(output);
 }
 
 void print_version()
