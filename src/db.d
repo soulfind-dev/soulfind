@@ -303,7 +303,7 @@ final class Database
             return false;
         }
 
-        const tmp_filename = text(normalized_filename, ".tmp");
+        const tmp_filename = normalized_filename ~ ".tmp";
         enum sql = "VACUUM INTO ?;";
         string[1] parameters = [tmp_filename];
 
@@ -891,9 +891,8 @@ final class Database
         if (fields[].length == 0)
             return false;
 
-        const sql = text(
-            "UPDATE ", users_table,
-            " SET ", fields[].join(", "),
+        const sql = (
+            "UPDATE " ~ users_table ~ " SET " ~ fields[].join(", ") ~
             " WHERE username = ?;"
         );
         parameters ~= username;
@@ -914,10 +913,9 @@ final class Database
         string[][] res;
 
         if (field.length > 0) {
-            const sql = text(
-                "SELECT username",
-                " FROM ", users_table,
-                " WHERE ", field, " BETWEEN ? AND ?;"
+            const sql = (
+                "SELECT username FROM " ~ users_table ~
+                " WHERE " ~ field ~ " BETWEEN ? AND ?;"
             );
             string[2] parameters = [min.text, max.text];
             res = query(sql, parameters);
@@ -937,10 +935,9 @@ final class Database
         string[][] res;
 
         if (field.length > 0) {
-            const sql = text(
-                "SELECT COUNT(1) ",
-                " FROM ", users_table,
-                " WHERE ", field, " BETWEEN ? AND ?;"
+            const sql = (
+                "SELECT COUNT(1) FROM " ~ users_table ~
+                " WHERE " ~ field ~ " BETWEEN ? AND ?;"
             );
             string[2] parameters = [min.text, max.text];
             res = query(sql, parameters);
