@@ -8,7 +8,6 @@ module soulfind.cli;
 import soulfind.defines : VERSION;
 import std.array : Appender;
 import std.stdio : writeln;
-import std.string : startsWith;
 
 enum s_prefix        = "-";
 enum l_prefix        = "--";
@@ -42,7 +41,7 @@ void parse_args(string[] args, CommandOption[] options)
         string name;
         string[] values;
 
-        if (arg.startsWith(l_prefix)) {
+        if (arg.startswith(l_prefix)) {
             foreach (j, ref c; arg) {
                 if (c == '=') {
                     name = arg[l_prefix.length .. j];
@@ -52,7 +51,7 @@ void parse_args(string[] args, CommandOption[] options)
             }
             if (name is null) name = arg[l_prefix.length .. $];
         }
-        else if (arg.startsWith(s_prefix)) {
+        else if (arg.startswith(s_prefix)) {
             name = arg[s_prefix.length .. $];
         }
         else {
@@ -64,8 +63,8 @@ void parse_args(string[] args, CommandOption[] options)
         CommandOption option;
         bool found_option;
         foreach (ref item; options) {
-            if ((arg.startsWith(l_prefix) && item.l_parameter == name) ||
-                (arg.startsWith(s_prefix) && item.s_parameter == name)) {
+            if ((arg.startswith(l_prefix) && item.l_parameter == name) ||
+                (arg.startswith(s_prefix) && item.s_parameter == name)) {
                 option = item;
                 found_option = true;
                 break;
@@ -76,8 +75,8 @@ void parse_args(string[] args, CommandOption[] options)
         );
 
         while (i < args.length
-               && !args[i].startsWith(s_prefix)
-               && !args[i].startsWith(l_prefix)) {
+               && !args[i].startswith(s_prefix)
+               && !args[i].startswith(l_prefix)) {
             values ~= args[i];
             i++;
         }
@@ -101,13 +100,6 @@ void parse_args(string[] args, CommandOption[] options)
 
 void print_help(string description, CommandOption[] options)
 {
-    char[] spacing(size_t num_chars)
-    {
-        char[] spacing = new char[num_chars];
-        spacing[] = ' ';
-        return spacing;
-    }
-
     Appender!string output;
     output ~= description;
 
@@ -119,7 +111,7 @@ void print_help(string description, CommandOption[] options)
         auto l_length = option.l_parameter.length;
         const choice_len = option.choice_name.length;
 
-        if (choice_len > 0)  l_length += choice_len + 3;
+        if (choice_len > 0)    l_length += choice_len + 3;
         if (s_length > s_max)  s_max = s_length;
         if (l_length > l_max)  l_max = l_length;
     }
@@ -132,16 +124,14 @@ void print_help(string description, CommandOption[] options)
 
         auto s_parameter = option.s_parameter;
         auto l_parameter = option.l_parameter;
-        auto choice_name = option.choice_name;
+        const choice_name = option.choice_name;
 
         if (s_parameter.length > 0)  s_parameter = s_prefix ~ s_parameter;
         if (l_parameter.length > 0)  l_parameter = l_prefix ~ l_parameter;
-        if (choice_name.length > 0) {
-            if (option.defaults.length > 0)
-                l_parameter ~= " [" ~ choice_name ~ "]";
-            else
-                l_parameter ~= " <" ~ choice_name ~ ">";
-        }
+        if (choice_name.length > 0)
+            l_parameter ~= option.defaults.length > 0 ?
+                " [" ~ choice_name ~ "]" :
+                " <" ~ choice_name ~ ">";
 
         output ~= s_parameter;
         output ~= spacing(s_max - s_parameter.length);
@@ -181,4 +171,19 @@ void setup_console()
         mode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
         SetConsoleMode(handle, mode);
     }
+}
+
+
+// String Handling
+
+private char[] spacing(size_t num_chars)
+{
+    auto spacing = new char[num_chars];
+    spacing[] = ' ';
+    return spacing;
+}
+
+private bool startswith(string s, string prefix)
+{
+    return s.length >= prefix.length && s[0 .. prefix.length] == prefix;
 }
