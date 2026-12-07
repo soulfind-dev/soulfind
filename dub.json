@@ -8,14 +8,14 @@
         "release": {
             "buildOptions": ["releaseMode", "optimize", "inline"],
             "dflags-gdc": ["-flto"],
-            "dflags-ldc": ["-flto=thin"]
+            "dflags-ldc": ["-flto=full"]
         },
         "release-static": {
             "buildOptions": ["releaseMode", "optimize", "inline"],
             "dflags-linux-gdc": ["-static"],
             "dflags-linux-ldc": ["-static"],
             "dflags-gdc": ["-flto"],
-            "dflags-ldc": ["-flto=thin"]
+            "dflags-ldc": ["-flto=full"]
         },
         "profile-build": {
             "buildOptions": ["debugMode", "debugInfo"],
