@@ -6,14 +6,12 @@
     "systemDependencies": "sqlite3",
     "buildTypes": {
         "release": {
-            "buildOptions": ["releaseMode", "optimize", "inline", "debugInfo"],
-            "dflags-linux": ["-L--no-export-dynamic"],
+            "buildOptions": ["releaseMode", "optimize", "inline"],
             "dflags-gdc": ["-flto"],
             "dflags-ldc": ["-flto=thin"]
         },
         "release-static": {
-            "buildOptions": ["releaseMode", "optimize", "inline", "debugInfo"],
-            "dflags-linux": ["-L--no-export-dynamic"],
+            "buildOptions": ["releaseMode", "optimize", "inline"],
             "dflags-linux-gdc": ["-static"],
             "dflags-linux-ldc": ["-static"],
             "dflags-gdc": ["-flto"],
