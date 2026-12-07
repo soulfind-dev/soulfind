@@ -438,16 +438,14 @@ final class Server
     void del_room(string room_name, bool permanent = true, string actor = null)
     {
         if (permanent) {
-            string owner;
-            string[] members;
+            const has_actor = actor !is null;
+            const owner = has_actor ? db.get_room_owner(room_name) : null;
+            const members = has_actor ?
+                db.room_members!(RoomMemberType.any)(room_name) :
+                null;
 
-            if (actor !is null) {
-                owner = db.get_room_owner(room_name);
-                if (actor != owner)
-                    return;
-
-                members = db.room_members!(RoomMemberType.any)(room_name);
-            }
+            if (has_actor && actor != owner)
+                return;
 
             db.del_room(room_name);
 
@@ -457,7 +455,7 @@ final class Server
                     room_user.room_membership_revoked(room_name);
             }
             foreach (ref room_username; members) send_user_msg(room_username);
-            if (owner !is null) send_user_msg(owner);
+            if (has_actor) send_user_msg(owner);
         }
 
         auto room = get_room(room_name);
@@ -752,22 +750,18 @@ final class Server
 
         RoomStats[] private_room_stats(string username, bool is_owner = false)
         {
-            string[] stored_rooms;
-            if (is_owner)
-                stored_rooms = db.owned_rooms(username);
-            else
-                stored_rooms = db.member_rooms!(RoomMemberType.any)(username);
+            const stored_rooms = is_owner ?
+                db.owned_rooms(username) :
+                db.member_rooms!(RoomMemberType.any)(username);
 
-            Room room;  // Satisfy linter
             Appender!(RoomStats[]) stats;
             foreach (ref room_name; stored_rooms) {
-                uint num_users;
-                room = get_room(room_name);
-
-                if (room !is null)
-                    num_users = cast(uint) room.num_users;
-
-                stats ~= RoomStats(room_name, num_users);
+                auto room = get_room(room_name);
+                if (room is null) {
+                    stats ~= RoomStats(room_name);
+                    continue;
+                }
+                stats ~= RoomStats(room_name, cast(uint) room.num_users);
             }
             return stats[];
         }

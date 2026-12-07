@@ -353,12 +353,7 @@ final class Database
             "SELECT value FROM ", config_table, " WHERE option = ?;"
         );
         const res = query(sql, [option]);
-        string value;
-
-        if (res.length > 0)
-            value = res[0][0];
-
-        return value;
+        return res.length > 0 ? res[0][0] : null;
     }
 
     private void set_config_value(string option, string value)
@@ -1328,7 +1323,7 @@ final class Database
         Appender!(string[][]) ret;
         sqlite3_stmt* stmt;
 
-        int res = prepare(query, stmt);
+        auto res = prepare(query, stmt);
         if (res != SQLITE_OK) {
             raise_sql_error(query, parameters, res);
             return ret[];

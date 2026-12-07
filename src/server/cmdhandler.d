@@ -150,18 +150,15 @@ final class CommandHandler
             break;
 
         case "rooms":
-            Room room;
             Appender!string output;
             const names = server.db.public_rooms;
             output ~= text(names.length, " public rooms.");
             foreach (ref name; names) {
-                ulong num_users;
-                room = server.get_room(name);
-                if (room !is null) num_users = room.num_users;
-
+                auto room = server.get_room(name);
                 output ~= text(
-                    "\n    ", name, " (users: ", num_users, ", tickers: ",
-                    server.db.num_room_tickers(name), ")"
+                    "\n    ", name, " (users: ",
+                    room !is null ? room.num_users : 0,
+                    ", tickers: ", server.db.num_room_tickers(name), ")"
                 );
             }
             respond(admin_username, output[]);
@@ -259,22 +256,26 @@ final class CommandHandler
                 break;
             }
 
+            auto user = server.get_user(username);
+
             server.del_user_pms(username);
             server.del_user_tickers!(RoomType.any)(username);
-
-            auto user = server.get_user(username);
             if (user !is null) user.disconnect();
 
-            string response;
-            if (duration != Duration.max)
-                response = text(
+            if (duration == Duration.max) {
+                respond(
+                    admin_username,
+                    text("Banned user ", username, " forever")
+                );
+                break;
+            }
+            respond(
+                admin_username,
+                text(
                     "Banned user ", username, " for ",
                     duration.total!"days".days.toString
-                );
-            else
-                response = text("Banned user ", username, " forever");
-
-            respond(admin_username, response);
+                )
+            );
             break;
 
         case "unban":
@@ -495,7 +496,6 @@ final class CommandHandler
 
     private string user_info(string username)
     {
-        User user;
         const now = Clock.currTime;
         auto status = "offline";
         auto client_version = "none";
@@ -518,7 +518,7 @@ final class CommandHandler
         uint num_files, num_folders;
         const tickers = server.db.user_tickers!(RoomType._public)(username);
 
-        user = server.get_user(username);
+        auto user = server.get_user(username);
         if (user !is null) {
             status = user.status == UserStatus.away ? "away" : "online";
             client_version = user.client_version.toString;

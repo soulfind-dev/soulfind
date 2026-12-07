@@ -338,9 +338,8 @@ final class MessageHandler
             if (!msg.is_valid)
                 break;
 
-            string[] similar_recommendations;
             scope response_msg = new SSimilarRecommendations(
-                msg.recommendation, similar_recommendations
+                msg.recommendation, []
             );
             user.send_message(response_msg);
             break;
@@ -388,9 +387,7 @@ final class MessageHandler
         case MyRecommendations:
             // No longer used, send empty response
             scope msg = new UMyRecommendations(msg_buf, user.username);
-            string[] recommendations;
-
-            scope response_msg = new SMyRecommendations(recommendations);
+            scope response_msg = new SMyRecommendations([]);
             user.send_message(response_msg);
             break;
 
