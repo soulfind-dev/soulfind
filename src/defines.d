@@ -107,12 +107,12 @@ private string format_version()
 {
     enum date = __DATE__;
     enum year = date[7 .. $];
-    immutable months = [
-        "Jan": "01", "Feb": "02", "Mar": "03", "Apr": "04", "May": "05",
-        "Jun": "06", "Jul": "07", "Aug": "08", "Sep": "09", "Oct": "10",
-        "Nov": "11", "Dec": "12"
-    ];
-    enum month = months[date[0 .. 3]];
     enum day = date[4] == ' ' ? "0" ~ date[5] : date[4 .. 6];
-    return year ~ "-" ~ month ~ "-" ~ day;
+    enum month(string m) = (
+        m == "Jan" ? "01" : m == "Feb" ? "02" : m == "Mar" ? "03" :
+        m == "Apr" ? "04" : m == "May" ? "05" : m == "Jun" ? "06" :
+        m == "Jul" ? "07" : m == "Aug" ? "08" : m == "Sep" ? "09" :
+        m == "Oct" ? "10" : m == "Nov" ? "11" : m == "Dec" ? "12" : null
+    );
+    return year ~ "-" ~ month!(date[0 .. 3]) ~ "-" ~ day;
 }
