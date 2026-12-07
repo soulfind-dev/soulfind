@@ -89,11 +89,11 @@ struct UserStats
 
 // Terminal Colors
 
-enum norm                        = "\033[0m";        // reset to normal
-enum bold                        = "\033[1m";        // bold intensity
-enum dim                         = "\033[2m";        // dim intensity
-enum blue                        = "\033[01;94m";    // foreground blue
-enum red                         = "\033[01;91m";    // foreground red
+enum norm  = "\033[0m";        // reset to normal
+enum bold  = "\033[1m";        // bold intensity
+enum dim   = "\033[2m";        // dim intensity
+enum blue  = "\033[01;94m";    // foreground blue
+enum red   = "\033[01;91m";    // foreground red
 
 
 // Logging
