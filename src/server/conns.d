@@ -60,6 +60,8 @@ final class UserConnections
         if (listen_sock is null)
             return false;
 
+        Appender!(User[]) expired_users;
+
         while (running) {
             const current_time = MonoTime.currTime;
 
@@ -83,7 +85,6 @@ final class UserConnections
 
             // Check expired login attempts and unsearchable users
             if ((current_time - last_user_check) >= user_check_interval) {
-                Appender!(User[]) expired_users;
                 foreach (ref user; sock_users)
                     if (user.login_timed_out(current_time))
                         expired_users ~= user;
@@ -91,6 +92,8 @@ final class UserConnections
 
                 server.refresh_search_filters();
                 server.refresh_unsearchable_users();
+                expired_users.clear();
+
                 last_user_check = current_time;
             }
 

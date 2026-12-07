@@ -24,9 +24,11 @@ private alias VerifyTask  = Task!(verify_password_task, shared(bool)*, string,
 private alias HashCallback    = void delegate(string, string);
 private alias VerifyCallback  = void delegate(string, bool, uint);
 
-private HashTask[HashCallback]      hash_password_tasks;
-private VerifyTask[VerifyCallback]  verify_password_tasks;
-private TaskPool                    pool;
+private HashTask[HashCallback]       hash_password_tasks;
+private VerifyTask[VerifyCallback]   verify_password_tasks;
+private Appender!(HashCallback[])    hash_password_tasks_to_remove;
+private Appender!(VerifyCallback[])  verify_password_tasks_to_remove;
+private TaskPool                     pool;
 
 struct VerifyPasswordResult
 {
@@ -162,9 +164,6 @@ void cancel_password_task(VerifyCallback callback)
 
 void process_password_tasks()
 {
-    Appender!(HashCallback[])    hash_password_tasks_to_remove;
-    Appender!(VerifyCallback[])  verify_password_tasks_to_remove;
-
     foreach (ref callback, ref task; hash_password_tasks) {
         if (!task.done)
             continue;
@@ -176,8 +175,6 @@ void process_password_tasks()
         if (!atomicLoad(*cancel))
             callback(result.password, result.hash);
     }
-    foreach (ref callback; hash_password_tasks_to_remove)
-        hash_password_tasks.remove(callback);
 
     foreach (ref callback, ref task; verify_password_tasks) {
         if (!task.done)
@@ -190,8 +187,15 @@ void process_password_tasks()
         if (!atomicLoad(*cancel))
             callback(result.password, result.matches, result.iterations);
     }
+
+    foreach (ref callback; hash_password_tasks_to_remove)
+        hash_password_tasks.remove(callback);
+
     foreach (ref callback; verify_password_tasks_to_remove)
         verify_password_tasks.remove(callback);
+
+    hash_password_tasks_to_remove.clear();
+    verify_password_tasks_to_remove.clear();
 }
 
 
