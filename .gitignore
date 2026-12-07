@@ -10,4 +10,6 @@ obj/
 *.db-wal
 *.lst
 dub_platform_probe_*
+trace.def
+trace.log
 tracebuild.json
