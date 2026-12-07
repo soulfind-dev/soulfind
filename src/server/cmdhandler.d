@@ -427,11 +427,13 @@ final class CommandHandler
     private string room_info(string room_name)
     {
         Appender!string output;
-        string[] usernames;
+        auto room = server.get_room(room_name);
+        const num_users = room !is null ? room.num_users : 0;
         const tickers = server.db.room_tickers(room_name);
 
-        output ~= text(room_name, "\nUsers (", usernames.length, "):");
-        foreach (ref username; usernames) output ~= text("\n    ", username);
+        output ~= text(room_name, "\nUsers (", num_users, "):");
+        if (room !is null) foreach (ref username; room.usernames)
+            output ~= text("\n    ", username);
 
         output ~= text("\nTickers (", tickers.length, "):");
         foreach (ref ticker; tickers)

@@ -91,6 +91,11 @@ final class Room
             || db.can_access_room(name, username);
     }
 
+    const usernames()
+    {
+        return users.byKey;
+    }
+
     size_t num_users()
     {
         return users.length;

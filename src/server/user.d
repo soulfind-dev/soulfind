@@ -513,14 +513,14 @@ final class User
         return (target_username in watched_users) !is null;
     }
 
-    size_t num_watched_users()
-    {
-        return watched_users.length;
-    }
-
     const watched_usernames()
     {
         return watched_users.byKey;
+    }
+
+    size_t num_watched_users()
+    {
+        return watched_users.length;
     }
 
 
