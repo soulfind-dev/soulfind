@@ -869,34 +869,43 @@ final class Database
 
     bool user_update_stats(string username, UserStats stats)
     {
-        Appender!(string[]) fields;
-        Appender!(string[]) parameters;
-
-        if (stats.updating_speed) {
-            const upload_speed = stats.upload_speed;
-            fields ~= "speed = ?";
-            parameters ~= upload_speed > 0 ? upload_speed.text : null;
+        if (stats.updating_speed && stats.updating_shared) {
+            enum sql = (
+                "UPDATE " ~ users_table ~
+                " SET speed = ?, files = ?, folders = ? WHERE username = ?;"
+            );
+            string[4] parameters = [
+                stats.upload_speed > 0 ? stats.upload_speed.text : null,
+                stats.num_files > 0 ? stats.num_files.text : null,
+                stats.num_folders > 0 ? stats.num_folders.text : null,
+                username
+            ];
+            query(sql, parameters);
         }
-
-        if (stats.updating_shared) {
-            const num_files = stats.num_files;
-            fields ~= "files = ?";
-            parameters ~= num_files > 0 ? num_files.text : null;
-
-            const num_folders = stats.num_folders;
-            fields ~= "folders = ?";
-            parameters ~= num_folders > 0 ? num_folders.text : null;
+        else if (stats.updating_speed) {
+            enum sql = (
+                "UPDATE " ~ users_table ~ " SET speed = ? WHERE username = ?;"
+            );
+            string[2] parameters = [
+                stats.upload_speed > 0 ? stats.upload_speed.text : null,
+                username
+            ];
+            query(sql, parameters);
         }
-
-        if (fields[].length == 0)
+        else if (stats.updating_shared) {
+            enum sql = (
+                "UPDATE " ~ users_table ~
+                " SET files = ?, folders = ? WHERE username = ?;"
+            );
+            string[3] parameters = [
+                stats.num_files > 0 ? stats.num_files.text : null,
+                stats.num_folders > 0 ? stats.num_folders.text : null,
+                username
+            ];
+            query(sql, parameters);
+        }
+        else
             return false;
-
-        const sql = (
-            "UPDATE " ~ users_table ~ " SET " ~ fields[].join(", ") ~
-            " WHERE username = ?;"
-        );
-        parameters ~= username;
-        query(sql, parameters[]);
 
         if (changes() == 0)
             return false;
