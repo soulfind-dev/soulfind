@@ -82,7 +82,7 @@ void parse_args(string[] args, CommandOption[] options)
             i++;
         }
         if (option.defaults.length == 0) {
-            auto max_i = (option.choice_name is null ? 0 : 1);
+            auto max_i = option.choice_name is null ? 0 : 1;
             if (values.length > max_i) throw new CommandException(
                 name ~ ": Unexpected value '" ~ values[max_i] ~ "'"
             );

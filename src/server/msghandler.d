@@ -54,9 +54,9 @@ final class MessageHandler
             user.address = new InternetAddress(
                 user.address.addr, cast(ushort) msg.port
             );
-            user.obfuscation_type = (
-                cast(ObfuscationType) msg.obfuscation_type
-            );
+            user.obfuscation_type =
+                cast(ObfuscationType) msg.obfuscation_type;
+
             user.obfuscated_port = cast(ushort) msg.obfuscated_port;
             break;
 
@@ -151,10 +151,9 @@ final class MessageHandler
                 user_privileged = target_user.privileged;
             }
             else if (msg.username != server_username) {
-                user_privileged = (
+                user_privileged =
                     server.db.user_privileged_until(msg.username)
-                    > Clock.currTime
-                );
+                    > Clock.currTime;
             }
 
             scope response_msg = new SGetUserStatus(
@@ -554,10 +553,9 @@ final class MessageHandler
             if (target_user !is null)
                 privileged = target_user.privileged;
             else if (msg.username != server_username)
-                privileged = (
+                privileged =
                     server.db.user_privileged_until(msg.username)
-                    > Clock.currTime
-                );
+                    > Clock.currTime;
 
             scope response_msg = new SUserPrivileged(
                 msg.username, privileged
@@ -570,10 +568,10 @@ final class MessageHandler
             if (!msg.is_valid)
                 break;
 
-            const duration = (
-                msg.duration < user.privileges
-                ? msg.duration : user.privileges
-            );
+            const duration = msg.duration < user.privileges ?
+                msg.duration :
+                user.privileges;
+
             if (duration == 0.seconds)
                 break;
 

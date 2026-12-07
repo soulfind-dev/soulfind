@@ -533,20 +533,27 @@ final class Setup
 
         const now = Clock.currTime;
         const admin_until = db.admin_until(username);
-        const admin = (admin_until > now)
-            ? text("until ", admin_until.toSimpleString) : "no";
+        const admin = admin_until > now ?
+            text("until ", admin_until.toSimpleString) :
+            "no";
+
         const banned_until = db.user_banned_until(username);
         auto banned = "no";
+
         const privileged_until = db.user_privileged_until(username);
-        const privileged = (privileged_until > now)
-            ? text("until ", privileged_until.toSimpleString) : "no";
-        const supporter = (privileged_until > SysTime.init) ? "yes" : "no";
+        const privileged = privileged_until > now ?
+            text("until ", privileged_until.toSimpleString) :
+            "no";
+
+        const supporter = privileged_until > SysTime.init ? "yes" : "no";
         const searchable = db.is_user_unsearchable(username) ? "no" : "yes";
         const rooms_owner = db.owned_rooms(username).join(", ");
-        const rooms_member = db.member_rooms!(RoomMemberType.any)(
-            username).join(", ");
-        const rooms_operator = db.member_rooms!(RoomMemberType.operator)(
-            username).join(", ");
+        const rooms_member =
+            db.member_rooms!(RoomMemberType.any)(username).join(", ");
+
+        const rooms_operator =
+            db.member_rooms!(RoomMemberType.operator)(username).join(", ");
+
         const tickers = db.user_tickers!(RoomType.any)(username);
 
         if (banned_until == SysTime.max)
@@ -598,30 +605,31 @@ final class Setup
         enum j_quot = "\", \"";
 
         const admin_until = db.admin_until(username);
-        const admin = (admin_until > SysTime.init)
-            ? text(quot, admin_until.toISOExtString, quot)
-            : "null";
+        const admin = admin_until > SysTime.init ?
+            text(quot, admin_until.toISOExtString, quot) :
+            "null";
 
         const banned_until = db.user_banned_until(username);
-        const banned = (banned_until > SysTime.init)
-            ? text(quot, banned_until.toISOExtString, quot)
-            : "null";
+        const banned = banned_until > SysTime.init ?
+            text(quot, banned_until.toISOExtString, quot) :
+            "null";
 
         const privileged_until = db.user_privileged_until(username);
-        const privileged = (privileged_until > SysTime.init)
-            ? text(quot, privileged_until.toISOExtString, quot)
-            : "null";
+        const privileged = privileged_until > SysTime.init ?
+            text(quot, privileged_until.toISOExtString, quot) :
+            "null";
 
-        const supporter = (privileged_until > SysTime.init) ? "true" : "false";
-        const searchable = (
-            db.is_user_unsearchable(username) ? "false" : "true"
-        );
+        const supporter =
+            privileged_until > SysTime.init ? "true" : "false";
+
+        const searchable =
+            db.is_user_unsearchable(username) ? "false" : "true";
 
         string rooms(bool is_owner = true) {
             Appender!string output;
-            const rooms = is_owner
-                ? db.owned_rooms(username)
-                : db.member_rooms!(RoomMemberType.any)(username);
+            const rooms = is_owner ?
+                db.owned_rooms(username) :
+                db.member_rooms!(RoomMemberType.any)(username);
 
             if (rooms.length == 0)
                 return output[];
@@ -632,12 +640,14 @@ final class Setup
                 const members = text(
                     quot, db.room_members!(RoomMemberType.any)(room_name)
                     .join(j_quot), quot
-                ).replace(d_quot, "");
+                )
+                .replace(d_quot, "");
 
                 const operators = text(
                     quot, db.room_members!(RoomMemberType.operator)(room_name)
                     .join(j_quot), quot
-                ).replace(d_quot, "");
+                )
+                .replace(d_quot, "");
 
                 if (!first) output ~= ",";
                 output ~= text(

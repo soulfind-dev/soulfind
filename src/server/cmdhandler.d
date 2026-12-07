@@ -145,7 +145,7 @@ final class CommandHandler
             break;
 
         case "users":
-            const type = (args.length > 1) ? args[1] : null;
+            const type = args.length > 1 ? args[1] : null;
             respond(admin_username, user_list(type));
             break;
 
@@ -387,7 +387,7 @@ final class CommandHandler
             break;
 
         case "uptime":
-            const duration = (MonoTime.currTime - server.started_monotime);
+            const duration = MonoTime.currTime - server.started_monotime;
             const response = text(
                 "Running for ", duration.total!"seconds".seconds.toString,
                 " since ", server.started_at.toSimpleString
@@ -433,9 +433,8 @@ final class CommandHandler
         foreach (ref username; usernames) output ~= text("\n    ", username);
 
         output ~= text("\nTickers (", tickers.length, "):");
-        foreach (ref ticker; tickers) output ~= text(
-            "\n    [", ticker.username, "] ", ticker.content
-        );
+        foreach (ref ticker; tickers)
+            output ~= text("\n    [", ticker.username, "] ", ticker.content);
 
         return output[];
     }
@@ -484,9 +483,8 @@ final class CommandHandler
         case null:
             const usernames = server.db.usernames;
             output ~= text(usernames.length, " total users.");
-            foreach (ref username; usernames) output ~= text(
-                "\n    ", username
-            );
+            foreach (ref username; usernames)
+                output ~= text("\n    ", username);
             break;
 
         default:
@@ -522,7 +520,7 @@ final class CommandHandler
 
         user = server.get_user(username);
         if (user !is null) {
-            status = (user.status == UserStatus.away) ? "away" : "online";
+            status = user.status == UserStatus.away ? "away" : "online";
             client_version = user.client_version.toString;
             ip_address = user.address.toAddrString;
             listening_port = user.address.port;
@@ -549,7 +547,7 @@ final class CommandHandler
                 obfuscation_type = "rotated";
 
             else if (user.obfuscation_type != ObfuscationType.none)
-                obfuscation_type = text(cast(uint) user.obfuscation_type);
+                obfuscation_type = (cast(uint) user.obfuscation_type).text;
         }
         else {
             const user_stats = server.db.user_stats(username);
@@ -621,59 +619,58 @@ final class CommandHandler
 
         auto user = server.get_user(username);
         const client_version = user.client_version.toString;
-        const status = (user.status == UserStatus.away) ? "away" : "online";
+        const status = user.status == UserStatus.away ? "away" : "online";
 
         const admin_until = server.db.admin_until(username);
-        const admin = (admin_until > SysTime.init)
-            ? text(quot, admin_until.toISOExtString, quot)
-            : "null";
+        const admin = admin_until > SysTime.init ?
+            text(quot, admin_until.toISOExtString, quot) :
+            "null";
 
         const privileged_until = user.privileged_until;
-        const privileged = (privileged_until > SysTime.init)
-            ? text(quot, privileged_until.toISOExtString, quot)
-            : "null";
+        const privileged = privileged_until > SysTime.init ?
+            text(quot, privileged_until.toISOExtString, quot) :
+            "null";
 
-        const invite_enabled = (
-            user.room_invitations_enabled ? "true" : "false"
-        );
-        const joined_global_room = (
-            server.is_global_room_joined(username) ? "true" : "false"
-        );
+        const invite_enabled =
+            user.room_invitations_enabled ? "true" : "false";
+
+        const joined_global_room =
+            server.is_global_room_joined(username) ? "true" : "false";
+
         const supporter = user.supporter ? "true" : "false";
-        const searchable = (
-            server.db.is_user_unsearchable(username) ? "false" : "true"
-        );
 
-        const liked_items = text(
-            quot, user.liked_items.join(j_quot), quot
-        ).replace(d_quot, "");
+        const searchable =
+            server.db.is_user_unsearchable(username) ? "false" : "true";
 
-        const hated_items = text(
-            quot, user.hated_items.join(j_quot), quot
-        ).replace(d_quot, "");
+        const liked_items =
+            text(quot, user.liked_items.join(j_quot), quot)
+            .replace(d_quot, "");
 
-        const joined_rooms = text(
-            quot, user.joined_room_names!(RoomType.any).join(j_quot), quot
-        ).replace(d_quot, "");
+        const hated_items =
+            text(quot, user.hated_items.join(j_quot), quot)
+            .replace(d_quot, "");
 
-        const watched_users = text(
-            quot, user.watched_usernames.join(j_quot), quot
-        ).replace(d_quot, "");
+        const joined_rooms =
+            text(quot, user.joined_room_names!(RoomType.any).join(j_quot),quot)
+            .replace(d_quot, "");
+
+        const watched_users =
+            text(quot, user.watched_usernames.join(j_quot), quot)
+            .replace(d_quot, "");
 
         auto obfuscation_type = "null";
         if (user.obfuscation_type == ObfuscationType.rotated)
             obfuscation_type = text(quot, "rotated", quot);
 
         else if (user.obfuscation_type != ObfuscationType.none)
-            obfuscation_type = text(
-                quot, cast(uint) user.obfuscation_type, quot
-            );
+            obfuscation_type =
+                text(quot, cast(uint) user.obfuscation_type, quot);
 
         string rooms(bool is_owner = true) {
             Appender!string output;
-            const rooms = is_owner
-                ? server.db.owned_rooms(username)
-                : server.db.member_rooms!(RoomMemberType.any)(username);
+            const rooms = is_owner ?
+                server.db.owned_rooms(username) :
+                server.db.member_rooms!(RoomMemberType.any)(username);
 
             if (rooms.length == 0)
                 return output[];
@@ -684,14 +681,16 @@ final class CommandHandler
                 const members = text(
                     quot,
                     server.db.room_members!(RoomMemberType.any)(room_name)
-                    .join(j_quot), quot
-                ).replace(d_quot, "");
+                        .join(j_quot), quot
+                )
+                .replace(d_quot, "");
 
                 const operators = text(
                     quot,
                     server.db.room_members!(RoomMemberType.operator)(room_name)
-                    .join(j_quot), quot
-                ).replace(d_quot, "");
+                        .join(j_quot), quot
+                )
+                .replace(d_quot, "");
 
                 if (!first) output ~= ",";
                 output ~= text(

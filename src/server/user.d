@@ -591,7 +591,7 @@ final class User
             return;
         }
 
-        const owner = (type == RoomType._private) ? username : null;
+        const owner = type == RoomType._private ? username : null;
         auto room = server.add_room(room_name, owner);
 
         if (!room.can_access(username)) {

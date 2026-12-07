@@ -407,8 +407,8 @@ final class Server
                 filtered_recommendations ~= Recommendation(item, rating);
 
         filtered_recommendations[].sort!(
-            (ref a, ref b)
-            => ascending ? a.rating < b.rating : a.rating > b.rating
+            (ref a, ref b) =>
+                ascending ? a.rating < b.rating : a.rating > b.rating
         );
         if (filtered_recommendations[].length > max_length)
             return filtered_recommendations[][0 .. max_length];
@@ -642,9 +642,9 @@ final class Server
             const target_type = db.get_room_member_type(room_name, target);
             const message = text(
                 "user ", target,
-                target_type == RoomMemberType.operator
-                    ? " is already an operator of room "
-                    : " must first be a member of room ", room_name
+                target_type == RoomMemberType.operator ?
+                    " is already an operator of room " :
+                    " must first be a member of room ", room_name
             );
             send_pm(server_username, actor, message);
             return false;

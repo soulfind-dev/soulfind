@@ -66,8 +66,8 @@ string hash_password(string password, string salt, uint iterations)
         .put(cast(immutable(ubyte)[]) salt)
         .put(1.nativeToBigEndian)
         .finish();
-    auto iter_digest = digest;
 
+    auto iter_digest = digest;
     foreach (i; 1 .. iterations) {
         iter_digest = hmac.put(iter_digest).finish();
         foreach (n, ref c; digest) c ^= iter_digest[n];

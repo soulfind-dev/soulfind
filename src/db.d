@@ -637,9 +637,10 @@ final class Database
         enum sql = text(
             "UPDATE ", users_table, " SET admin = ? WHERE username = ?;"
         );
-        const admin_until = (duration != Duration.max ?
-            Clock.currTime.toUnixTime + duration.total!"seconds" : long.max
-        );
+        const admin_until = duration != Duration.max ?
+            Clock.currTime.toUnixTime + duration.total!"seconds" :
+            long.max;
+
         query(sql, [admin_until.text, username]);
 
         if (changes() == 0)
@@ -766,9 +767,10 @@ final class Database
         enum sql = text(
             "UPDATE ", users_table, " SET banned = ? WHERE username = ?;"
         );
-        const banned_until = (duration != Duration.max ?
-            Clock.currTime.toUnixTime + duration.total!"seconds" : long.max
-        );
+        const banned_until = duration != Duration.max ?
+            Clock.currTime.toUnixTime + duration.total!"seconds" :
+            long.max;
+
         query(sql, [banned_until.text, username]);
 
         if (changes() == 0)
@@ -925,7 +927,7 @@ final class Database
             "INSERT OR IGNORE INTO ", rooms_table,
             "(room, type, owner) VALUES(?, ?, ?);"
         );
-        const type = (owner !is null) ? RoomType._private : RoomType._public;
+        const type = owner !is null ? RoomType._private : RoomType._public;
         query(sql, [room_name, text(cast(int) type), owner]);
 
         if (changes() == 0)
