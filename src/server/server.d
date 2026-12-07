@@ -49,7 +49,7 @@ final class Server
     private PM[uint]                   pms;
     private Room[string]               rooms;
     private Appender!(QueuedSearch[])  queued_searches;
-    private string[]                   search_filters;
+    private const(string)[]            search_filters;
     private bool[string]               unsearchable_users;
 
 
@@ -170,8 +170,7 @@ final class Server
 
     void refresh_search_filters()
     {
-        string[] new_filters;  // Satisfy the linter
-        new_filters = db.search_filters!(SearchFilterType.client);
+        const new_filters = db.search_filters!(SearchFilterType.client);
         if (new_filters == search_filters)
             return;
 
