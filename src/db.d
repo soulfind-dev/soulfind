@@ -917,7 +917,7 @@ final class Database
             const sql = text(
                 "SELECT username",
                 " FROM ", users_table,
-                " WHERE ", field, " BETWEEN ? AND ?"
+                " WHERE ", field, " BETWEEN ? AND ?;"
             );
             string[2] parameters = [min.text, max.text];
             res = query(sql, parameters);
@@ -940,7 +940,7 @@ final class Database
             const sql = text(
                 "SELECT COUNT(1) ",
                 " FROM ", users_table,
-                " WHERE ", field, " BETWEEN ? AND ?"
+                " WHERE ", field, " BETWEEN ? AND ?;"
             );
             string[2] parameters = [min.text, max.text];
             res = query(sql, parameters);
@@ -1328,7 +1328,7 @@ final class Database
     {
         enum sql = (
             "SELECT username, content FROM " ~ tickers_table ~
-            " WHERE room = ?"
+            " WHERE room = ?;"
         );
         string[1] parameters = [room_name];
 
