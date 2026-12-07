@@ -141,6 +141,17 @@ Categories and codes may be specified in any order, the code numbers simply
 filter both received and transmitted messages.
 
 
+## Manage Personal Data
+
+Users can inspect and delete their personal data by sending commands to the
+`server` user in a private chat.
+
+#### Available commands:
+
+ - `exportdata`: Export account data in JSON format
+ - `deleteaccount`: Delete account
+
+
 ## Authors
 
 Soulfind is free and open source software, released under the terms of the
