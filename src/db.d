@@ -232,8 +232,7 @@ final class Database
         bool integrity_success;
         if (log_db) writeln("[DB] Checking database integrity");
 
-        foreach (ref record; query("PRAGMA integrity_check;")) {
-            const result = record[0];
+        foreach (ref result; query("PRAGMA integrity_check;")) {
             if (result == "ok") {
                 integrity_success = true;
                 if (log_db) writeln("[DB] Integrity check result: ", result);
@@ -242,7 +241,7 @@ final class Database
             integrity_success = false;
             writeln("[DB] Integrity issue detected: ", result);
         }
-        foreach (ref record; query("PRAGMA foreign_key_check;")) {
+        foreach (ref record; query_columns("PRAGMA foreign_key_check;")) {
             integrity_success = false;
             writeln("[DB] Foreign key issue detected: ", record.join(", "));
         }
@@ -257,7 +256,7 @@ final class Database
     {
         // Temporary migration code to add new columns
         enum sql = "PRAGMA table_info(" ~ users_table ~ ");";
-        const columns = query(sql);
+        const columns = query_columns(sql);
         bool has_admin;
         bool has_unsearchable;
 
@@ -357,7 +356,7 @@ final class Database
         );
         string[1] parameters = [option];
         const res = query(sql, parameters);
-        return res.length > 0 ? res[0][0] : null;
+        return res.length > 0 ? res[0] : null;
     }
 
     private void set_config_value(string option, string value)
@@ -518,12 +517,7 @@ final class Database
             "SELECT phrase FROM " ~ search_filters_table ~ " WHERE type = ?;"
         );
         string[1] parameters = [(cast(uint) type).text];
-
-        Appender!(string[]) phrases;
-        foreach (ref record; query(sql, parameters))
-            phrases ~= record[0];
-
-        return phrases[];
+        return query(sql, parameters);
     }
 
     size_t num_search_filters(SearchFilterType type)()
@@ -532,7 +526,7 @@ final class Database
             "SELECT COUNT(1) FROM " ~ search_filters_table ~ " WHERE type = ?;"
         );
         string[1] parameters = [(cast(uint) type).text];
-        return query(sql, parameters)[0][0].to!size_t;
+        return query(sql, parameters)[0].to!size_t;
     }
 
     bool is_search_term_filtered(string search_term)
@@ -617,7 +611,7 @@ final class Database
             "SELECT password FROM " ~ users_table ~ " WHERE username = ?;"
         );
         string[1] parameters = [username];
-        return query(sql, parameters)[0][0];
+        return query(sql, parameters)[0];
     }
 
     bool update_user_password(string username, string hash)
@@ -691,7 +685,7 @@ final class Database
         long admin_until;
 
         if (res.length > 0) {
-            try admin_until = res[0][0].to!long;
+            try admin_until = res[0].to!long;
             catch (ConvException) {}
         }
 
@@ -769,7 +763,7 @@ final class Database
         long privileged_until;
 
         if (res.length > 0) {
-            try privileged_until = res[0][0].to!long;
+            try privileged_until = res[0].to!long;
             catch (ConvException) {}
         }
 
@@ -827,7 +821,7 @@ final class Database
         long banned_until;
 
         if (res.length > 0) {
-            try banned_until = res[0][0].to!long;
+            try banned_until = res[0].to!long;
             catch (ConvException) {}
         }
 
@@ -843,12 +837,12 @@ final class Database
     UserStats user_stats(string username)
     {
         enum sql = (
-            "SELECT speed,files,folders" ~
+            "SELECT speed, files, folders" ~
             " FROM " ~ users_table ~
             " WHERE username = ?;"
         );
         string[1] parameters = [username];
-        const res = query(sql, parameters);
+        const res = query_columns(sql, parameters);
         UserStats user_stats;
 
         if (res.length > 0) {
@@ -919,7 +913,7 @@ final class Database
     string[] usernames(string field = null, ulong min = 1,
                        ulong max = ulong.max)
     {
-        string[][] res;
+        string[] res;
 
         if (field.length > 0) {
             const sql = (
@@ -933,15 +927,12 @@ final class Database
             enum sql = "SELECT username FROM " ~ users_table ~ ";";
             res = query(sql);
         }
-
-        Appender!(string[]) usernames;
-        foreach (ref record; res) usernames ~= record[0];
-        return usernames[];
+        return res;
     }
 
     size_t num_users(string field = null, ulong min = 1, ulong max = ulong.max)
     {
-        string[][] res;
+        string[] res;
 
         if (field.length > 0) {
             const sql = (
@@ -955,7 +946,7 @@ final class Database
             enum sql = "SELECT COUNT(1) FROM " ~ users_table ~ ";";
             res = query(sql);
         }
-        return res[0][0].to!size_t;
+        return res[0].to!size_t;
     }
 
 
@@ -1008,7 +999,7 @@ final class Database
         string[1] parameters = [room_name];
         const res = query(sql, parameters);
         if (res.length > 0)
-            return cast(RoomType) res[0][0].to!int;
+            return cast(RoomType) res[0].to!int;
         return RoomType.non_existent;
     }
 
@@ -1019,10 +1010,7 @@ final class Database
             " WHERE r.type = ?;"
         );
         string[1] parameters = [(cast(uint) RoomType._public).text];
-
-        Appender!(string[]) rooms;
-        foreach (ref record; query(sql, parameters)) rooms ~= record[0];
-        return rooms[];
+        return query(sql, parameters);
     }
 
     string[] owned_rooms(string username)
@@ -1032,16 +1020,12 @@ final class Database
             " WHERE r.type != ? AND r.owner = ?;"
         );
         string[2] parameters = [(cast(uint) RoomType._public).text, username];
-        const res = query(sql, parameters);
-
-        Appender!(string[]) rooms;
-        foreach (ref record; res) rooms ~= record[0];
-        return rooms[];
+        return query(sql, parameters);
     }
 
     string[] member_rooms(RoomMemberType type)(string username)
     {
-        string[][] res;
+        string[] res;
 
         if (type != RoomMemberType.any) {
             enum sql = (
@@ -1066,10 +1050,7 @@ final class Database
             ];
             res = query(sql, parameters);
         }
-
-        Appender!(string[]) rooms;
-        foreach (ref record; res) rooms ~= record[0];
-        return rooms[];
+        return res;
     }
 
     bool grant_room_membership(string room_name, string username)
@@ -1176,7 +1157,7 @@ final class Database
         );
         string[2] parameters = [room_name, (cast(int) RoomType._private).text];
         const res = query(sql, parameters);
-        return res.length > 0 ? res[0][0] : null;
+        return res.length > 0 ? res[0] : null;
     }
 
     RoomMemberType get_room_member_type(string room_name, string username)
@@ -1191,13 +1172,13 @@ final class Database
         ];
         const res = query(sql, parameters);
         if (res.length > 0)
-            return cast(RoomMemberType) res[0][0].to!int;
+            return cast(RoomMemberType) res[0].to!int;
         return RoomMemberType.non_existent;
     }
 
     string[] room_members(RoomMemberType type)(string room_name)
     {
-        string[][] res;
+        string[] res;
 
         if (type != RoomMemberType.any) {
             enum sql = (
@@ -1222,10 +1203,7 @@ final class Database
             ];
             res = query(sql, parameters);
         }
-
-        Appender!(string[]) members;
-        foreach (ref record; res) members ~= record[0];
-        return members[];
+        return res;
     }
 
     bool add_ticker(string room_name, string username, string content)
@@ -1339,7 +1317,7 @@ final class Database
         string[1] parameters = [room_name];
 
         Appender!(RoomTicker[]) tickers;
-        foreach (ref record; query(sql, parameters)) {
+        foreach (ref record; query_columns(sql, parameters)) {
             const username = record[0], content = record[1];
             tickers ~= RoomTicker(room_name, username, content);
         }
@@ -1357,7 +1335,7 @@ final class Database
                 " WHERE t.username = ? AND r.type = ?;"
             );
             string[2] parameters = [username, (cast(int) type).text];
-            res = query(sql, parameters);
+            res = query_columns(sql, parameters);
         }
         else {
             enum sql = (
@@ -1366,7 +1344,7 @@ final class Database
                 " WHERE t.username = ?;"
             );
             string[1] parameters = [username];
-            res = query(sql, parameters);
+            res = query_columns(sql, parameters);
         }
 
         Appender!(RoomTicker[]) tickers;
@@ -1384,7 +1362,7 @@ final class Database
         );
         string[1] parameters = [room_name];
         const res = query(sql, parameters);
-        return res.length > 0 ? res[0][0].to!ulong : 0;
+        return res.length > 0 ? res[0].to!ulong : 0;
     }
 
 
@@ -1408,17 +1386,14 @@ final class Database
         );
     }
 
-    private string[][] query(string query, string[] parameters = null)
+    private sqlite3_stmt* statement(string query, string[] parameters)
     {
-        Appender!(string[][]) ret;
         sqlite3_stmt* stmt;
-
         auto res = prepare(query, stmt);
         if (res != SQLITE_OK) {
             raise_sql_error(query, parameters, res);
-            return ret[];
+            return stmt;
         }
-
         foreach (i, ref parameter; parameters) {
             const index = cast(int) i + 1;
             if (parameter !is null)
@@ -1429,18 +1404,38 @@ final class Database
             if (res != SQLITE_OK) {
                 finalize(stmt);
                 raise_sql_error(query, parameters, res);
-                return ret[];
+                return stmt;
             }
         }
+        return stmt;
+    }
 
-        res = step(stmt);
-        while (res == SQLITE_ROW) {
-            Appender!(string[]) record;
-            foreach (i; 0 .. column_count(stmt))
-                record ~= column_text(stmt, i);
+    private string[] query(string query, string[] parameters = null)
+    {
+        int res;
+        Appender!(string[]) ret;
+        auto stmt = statement(query, parameters);
 
-            ret ~= record[];
-            res = step(stmt);
+        while ((res = step(stmt)) == SQLITE_ROW) ret ~= column_text(stmt, 0);
+        finalize(stmt);
+
+        if (res != SQLITE_DONE)
+            raise_sql_error(query, parameters, res);
+
+        return ret[];
+    }
+
+    private string[][] query_columns(string query, string[] parameters = null)
+    {
+        int res;
+        Appender!(string[][]) ret;
+        auto stmt = statement(query, parameters);
+        const num_columns = column_count(stmt);
+
+        while ((res = step(stmt)) == SQLITE_ROW) {
+            auto record = new string[num_columns];
+            foreach (i; 0 .. num_columns) record[i] = column_text(stmt, i);
+            ret ~= record;
         }
 
         finalize(stmt);
