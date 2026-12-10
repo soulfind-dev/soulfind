@@ -39,7 +39,6 @@ final class User
     ushort                  obfuscated_port;
 
     UserStatus              status;
-    bool                    hashing_password;
     bool                    authenticated;
 
     uint                    upload_speed;       // in B/s
@@ -100,8 +99,18 @@ final class User
         );
     }
 
-    void authenticate(string password)
+    void authenticate(string username, string password, uint major_version,
+                      uint minor_version)
     {
+        if (this.username !is null) {
+            // Reattempt by client misuse, force new socket
+            disconnect();
+            return;
+        }
+
+        this.username = username;
+        client_version = ClientVersion(major_version, minor_version);
+
         if (client_version.major == 0 || client_version.minor == 0) {
             reject_login(LoginRejectionReason.INVALIDVERSION);
             return;
@@ -137,13 +146,8 @@ final class User
             return;
         }
 
-        hashing_password = true;
-
         if (!server.db.user_exists(username)) {
-            const salt = create_salt();
-            hash_password_async(
-                password, salt, pbkdf2_iterations, &password_hashed
-            );
+            hash_password(password);
             return;
         }
 
@@ -151,13 +155,22 @@ final class User
         verify_password_async(stored_hash, password, &password_verified);
     }
 
+    void hash_password(string password, bool is_upgrade = false)
+    {
+        // Keep only the latest attempt if a prior task was queued 
+        cancel_password_task(&password_hashed);
+        cancel_password_task(&password_upgraded);
+
+        const hash_callback = is_upgrade ? &password_upgraded
+                                         : &password_hashed;
+        const salt = create_salt();
+        hash_password_async(password, salt, pbkdf2_iterations, hash_callback);
+    }
+
     void password_hashed(string password, string hash)
     {
-        hashing_password = false;
-
         if (authenticated) {
-            enum notify_user = true;
-            change_password(password, hash, notify_user);
+            change_password(password, hash);
             return;
         }
 
@@ -168,23 +181,21 @@ final class User
 
         if (!server.db.add_user(username, hash)) {
             // User was added externally while registering, reauthenticate
-            authenticate(password);
+            const stored_hash = server.db.user_password_hash(username);
+            verify_password_async(stored_hash, password, &password_verified);
             return;
         }
 
         finish_login(password);
     }
 
-    void password_upgraded(string password, string hash)
+    void password_upgraded(string, string hash)
     {
-        hashing_password = false;
-        change_password(password, hash);
+        server.db.update_user_password(username, hash);
     }
 
     void password_verified(string password, bool matches, uint iterations)
     {
-        hashing_password = false;
-
         if (!matches) {
             if (server.db.server_private_mode)
                 reject_login(LoginRejectionReason.SVRPRIVATE);
@@ -197,11 +208,8 @@ final class User
 
         // Upgrade password strength
         if (iterations < pbkdf2_iterations) {
-            hashing_password = true;
-            const salt = create_salt();
-            hash_password_async(
-                password, salt, pbkdf2_iterations, &password_upgraded
-            );
+            const is_upgrade = true;
+            hash_password(password, is_upgrade);
         }
     }
 
@@ -380,13 +388,9 @@ final class User
         server.deliver_queued_pms(username);
     }
 
-    private void change_password(string password, string hash,
-                                 bool notify_user = false)
+    private void change_password(string password, string hash)
     {
         server.db.update_user_password(username, hash);
-
-        if (!notify_user)
-            return;
 
         scope response_msg = new SChangePassword(password);
         send_message!(Log.redacted)(response_msg);
