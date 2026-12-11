@@ -100,8 +100,22 @@ final class User
         );
     }
 
-    void authenticate(string password)
+    void authenticate(string username, string password, uint major_version,
+                      uint minor_version)
     {
+        if (hashing_password) {
+            if (username != this.username) {
+                // Reattempt by client misuse
+                disconnect();
+                return;
+            }
+            cancel_password_task(&password_hashed);
+            cancel_password_task(&password_verified);
+        }
+
+        this.username = username;
+        client_version = ClientVersion(major_version, minor_version);
+
         if (client_version.major == 0 || client_version.minor == 0) {
             reject_login(LoginRejectionReason.INVALIDVERSION);
             return;
@@ -137,18 +151,29 @@ final class User
             return;
         }
 
-        hashing_password = true;
-
         if (!server.db.user_exists(username)) {
-            const salt = create_salt();
-            hash_password_async(
-                password, salt, pbkdf2_iterations, &password_hashed
-            );
+            hash_password(password);
             return;
         }
 
+        hashing_password = true;
         const stored_hash = server.db.user_password_hash(username);
         verify_password_async(stored_hash, password, &password_verified);
+    }
+
+    void hash_password(string password, bool is_upgrade = false)
+    {
+        if (hashing_password) {
+            // Reattempt by client misuse
+            cancel_password_task(&password_hashed);
+            cancel_password_task(&password_upgraded);
+        }
+
+        hashing_password = true;
+        const hash_callback = is_upgrade ? &password_upgraded
+                                         : &password_hashed;
+        const salt = create_salt();
+        hash_password_async(password, salt, pbkdf2_iterations, hash_callback);
     }
 
     void password_hashed(string password, string hash)
@@ -168,7 +193,9 @@ final class User
 
         if (!server.db.add_user(username, hash)) {
             // User was added externally while registering, reauthenticate
-            authenticate(password);
+            authenticate(
+                username, password, client_version.major, client_version.minor
+            );
             return;
         }
 
@@ -197,11 +224,8 @@ final class User
 
         // Upgrade password strength
         if (iterations < pbkdf2_iterations) {
-            hashing_password = true;
-            const salt = create_salt();
-            hash_password_async(
-                password, salt, pbkdf2_iterations, &password_upgraded
-            );
+            const is_upgrade = true;
+            hash_password(password, is_upgrade);
         }
     }
 
