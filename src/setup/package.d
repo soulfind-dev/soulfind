@@ -82,6 +82,6 @@ int main(string[] args)
 
     setup.show();
 
-    writeln("\n", exit_message);
+    if (!exit_code) writeln("\n", exit_message);
     return exit_code;
 }

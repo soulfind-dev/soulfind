@@ -142,12 +142,7 @@ final class UserConnections
             listen_sock.listen(conn_backlog_length);
         }
         catch (SocketOSException e) {
-            enum min_port = 1024;
-            writeln("Unable to bind socket to port ", port);
-            if (port < min_port) writeln(
-                "Are you trying to use a port less than ", min_port,
-                " while running as a user?"
-            );
+            writeln(e.msg, " (error code ", e.errorCode, ") on port ", port);
             return null;
         }
 
