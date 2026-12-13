@@ -78,6 +78,6 @@ int main(string[] args)
     const success = server.listen(port);
     const exit_code = success ? 0 : 1;
 
-    if (!exit_code) writeln("\n", exit_message);
+    if (exit_code == 0) writeln("\n", exit_message);
     return exit_code;
 }
