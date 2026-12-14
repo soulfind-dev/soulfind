@@ -6,103 +6,24 @@ on: [push, pull_request, workflow_dispatch]
 permissions: {}
 
 jobs:
-  build:
+  linux:
     timeout-minutes: 15
     strategy:
       matrix:
-        os: [linux-x86_64, linux-arm64, freebsd-x86_64, openbsd-x86_64, macos-x86_64, macos-arm64,
-             windows-x86_64, windows-arm64]
+        arch: [x86_64, arm64]
         compiler: [ldc, dmd, gdc]
-        include:
-          - compiler: ldc
-            package: ldc
-
-          - compiler: dmd
-            package: dmd
-
-          - compiler: gdc
-            package: gcc-gdc
-
-          - os: linux-x86_64
-            image: ubuntu-26.04
-            container: alpine:edge
-
-          - os: linux-arm64
-            image: ubuntu-26.04-arm
-            container: alpine:edge
-
-          - os: freebsd-x86_64
-            image: ubuntu-26.04
-            vm_os: freebsd
-            vm_version: '15.1'
-
-          - os: openbsd-x86_64
-            image: ubuntu-26.04
-            vm_os: openbsd
-            vm_version: '8.0'
-
-          - os: macos-x86_64
-            image: macos-26-intel
-            target: 10.12
-
-          - os: macos-arm64
-            image: macos-26
-            target: 11
-
-          - os: windows-x86_64
-            image: windows-2025
-
-          - os: windows-arm64
-            image: windows-2025
-
         exclude:
-          - os: linux-arm64
+          - arch: arm64
             compiler: dmd
-
-          - os: freebsd-x86_64
-            compiler: dmd
-
-          - os: freebsd-x86_64
-            compiler: gdc
-
-          - os: openbsd-x86_64
-            compiler: ldc
-
-          - os: openbsd-x86_64
-            compiler: gdc
-
-          - os: macos-x86_64
-            compiler: dmd
-
-          - os: macos-x86_64
-            compiler: gdc
-
-          - os: macos-arm64
-            compiler: dmd
-
-          - os: macos-arm64
-            compiler: gdc
-
-          - os: windows-x86_64
-            compiler: gdc
-
-          - os: windows-arm64
-            compiler: dmd
-
-          - os: windows-arm64
-            compiler: gdc
-    runs-on: ${{ matrix.image }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     container:
-      image: ${{ matrix.container }}
+      image: alpine:edge
       volumes:
-        - ${{ matrix.container == 'alpine:edge' && '/opt:/opt:rw,rshared' || ' ' }}
-        - ${{ matrix.container == 'alpine:edge' && '/opt:/__e/node24:ro,rshared' || ' ' }}
-    env:
-      MACOSX_DEPLOYMENT_TARGET: ${{ matrix.target }}
+        - '/opt:/opt:rw,rshared'
+        - '/opt:/__e/node24:ro,rshared'
     steps:
       # Workaround from https://github.com/actions/runner/issues/801#issuecomment-2976165281
       - name: Patch native Alpine NodeJS into Runner environment
-        if: matrix.container == 'alpine:edge'
         run: |
           sed -i "/^ID=/s/alpine/NotpineForGHA/" /etc/os-release
           apk add nodejs --update-cache
@@ -114,61 +35,180 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up VM (BSD)
-        if: startsWith(matrix.os, 'freebsd') || startsWith(matrix.os, 'openbsd')
+      - name: Set up D
+        run: |
+          apk add ${{ matrix.compiler == 'gdc' && 'gcc-' || '' }}${{ matrix.compiler }} \
+            dub gcc llvm-dev musl-dev sqlite-static zlib-static
+
+      - name: Build
+        run: |
+          dub build -v -b release-static
+          dub test
+
+      - name: Archive artifacts
+        if: matrix.compiler == 'ldc'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ github.event.repository.name }}-${{ github.job }}-${{ matrix.arch }}
+          path: |
+            bin
+            !bin/*test*
+          if-no-files-found: error
+
+  freebsd:
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        arch: [x86_64]
+        compiler: [ldc]
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up VM
         uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
         with:
-          operating_system: ${{ matrix.vm_os }}
-          version: ${{ matrix.vm_version }}
+          operating_system: freebsd
+          version: '15.1'
 
-      - name: Set up D (Linux)
-        if: matrix.container == 'alpine:edge'
-        run: apk add ${{ matrix.package }} dub gcc llvm-dev musl-dev sqlite-static zlib-static
-
-      - name: Set up D (FreeBSD)
-        if: startsWith(matrix.os, 'freebsd')
+      - name: Set up D
         shell: cpa.sh {0}
-        run: sudo pkg install -y ${{ matrix.package }} dub sqlite3
+        run: sudo pkg install -y ${{ matrix.compiler }} dub sqlite3
 
-      - name: Set up D (OpenBSD)
-        if: startsWith(matrix.os, 'openbsd')
+      - name: Build
         shell: cpa.sh {0}
-        run: sudo pkg_add ${{ matrix.package }} dub sqlite3
+        run: |
+          dub build -v -b release-static
+          dub test
 
-      - name: Set up D (macOS & Windows)
-        if: runner.os == 'macOS' || runner.os == 'Windows'
+      - name: Archive artifacts
+        if: matrix.compiler == 'ldc'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ github.event.repository.name }}-${{ github.job }}-${{ matrix.arch }}
+          path: |
+            bin
+            !bin/*test*
+          if-no-files-found: error
+
+  openbsd:
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        arch: [x86_64]
+        compiler: [dmd]
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up VM
+        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        with:
+          operating_system: openbsd
+          version: '8.0'
+
+      - name: Set up D
+        shell: cpa.sh {0}
+        run: sudo pkg_add ${{ matrix.compiler }} dub sqlite3
+
+      - name: Build
+        shell: cpa.sh {0}
+        run: |
+          dub build -v -b release-static
+          dub test
+
+      - name: Archive artifacts
+        if: matrix.compiler == 'dmd'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ github.event.repository.name }}-${{ github.job }}-${{ matrix.arch }}
+          path: |
+            bin
+            !bin/*test*
+          if-no-files-found: error
+
+  macos:
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        arch: [x86_64, arm64]
+        compiler: [ldc]
+    runs-on: ${{ matrix.arch == 'arm64' && 'macos-26' || 'macos-26-intel' }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: ${{ matrix.arch == 'arm64' && '11' || '10.12' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up D
         uses: dlang-community/setup-dlang@0a7469b93f791d83f30932c6fd105796c6966e20 # v2.0.0
         with:
           compiler: ${{ matrix.compiler }}
 
-      - name: Build (BSD)
-        if: startsWith(matrix.os, 'freebsd') || startsWith(matrix.os, 'openbsd')
-        shell: cpa.sh {0}
+      - name: Build
         run: |
           dub build -v -b release-static
           dub test
 
-      - name: Build (Windows arm64)
-        if: matrix.os == 'windows-arm64'
+      - name: Sign binaries
+        run: codesign -s - bin/*
+
+      - name: Archive artifacts
+        if: matrix.compiler == 'ldc'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ github.event.repository.name }}-${{ github.job }}-${{ matrix.arch }}
+          path: |
+            bin
+            !bin/*test*
+          if-no-files-found: error
+
+  windows:
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        arch: [x86_64, arm64]
+        compiler: [ldc, dmd]
+        exclude:
+          - arch: arm64
+            compiler: dmd
+    runs-on: windows-2025
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up D
+        uses: dlang-community/setup-dlang@0a7469b93f791d83f30932c6fd105796c6966e20 # v2.0.0
+        with:
+          compiler: ${{ matrix.compiler }}
+
+      - name: Build (x86_64)
+        if: matrix.arch == 'x86_64'
+        run: |
+          dub build -v -b release-static
+          dub test
+
+      - name: Build (arm64)
+        if: matrix.arch == 'arm64'
         run: |
           $vsPath = vswhere -property installationPath
           cmd /c "`"$vsPath\Common7\Tools\VsDevCmd.bat`" -arch=arm64 -host_arch=x64 && dub build -v -b release-static -a aarch64-windows-msvc" && dub test
 
-      - name: Build (Other)
-        if: startsWith(matrix.os, 'linux') || startsWith(matrix.os, 'macos') || matrix.os == 'windows-x86_64'
-        run: |
-          dub build -v -b release-static
-          dub test
-
-      - name: Sign binaries (macOS)
-        if: runner.os == 'macOS'
-        run: codesign -s - bin/*
-
       - name: Archive artifacts
-        if: matrix.compiler == 'ldc' || (startsWith(matrix.os, 'openbsd') && matrix.compiler == 'dmd')
+        if: matrix.compiler == 'ldc'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ github.event.repository.name }}-${{ matrix.os }}
+          name: ${{ github.event.repository.name }}-${{ github.job }}-${{ matrix.arch }}
           path: |
             bin
             !bin/*test*
@@ -176,7 +216,7 @@ jobs:
 
   attestation:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    needs: build
+    needs: [linux, freebsd, openbsd, macos, windows]
     runs-on: ubuntu-slim
     timeout-minutes: 15
     permissions:
