@@ -62,6 +62,9 @@ jobs:
         arch: [x86_64]
         compiler: [ldc]
     runs-on: ubuntu-26.04
+    defaults:
+      run:
+        shell: cpa.sh {0}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,11 +78,9 @@ jobs:
           version: '15.1'
 
       - name: Set up D
-        shell: cpa.sh {0}
         run: sudo pkg install -y ${{ matrix.compiler }} dub sqlite3
 
       - name: Build
-        shell: cpa.sh {0}
         run: |
           dub build -v -b release-static
           dub test
@@ -99,8 +100,13 @@ jobs:
     strategy:
       matrix:
         arch: [x86_64]
-        compiler: [dmd]
+        compiler: [dmd, gdc]
     runs-on: ubuntu-26.04
+    defaults:
+      run:
+        shell: cpa.sh {0}
+    env:
+      DC: ${{ matrix.compiler == 'gdc' && 'egdc' || '' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -112,13 +118,12 @@ jobs:
         with:
           operating_system: openbsd
           version: '8.0'
+          environment_variables: DC
 
       - name: Set up D
-        shell: cpa.sh {0}
         run: sudo pkg_add ${{ matrix.compiler }} dub sqlite3
 
       - name: Build
-        shell: cpa.sh {0}
         run: |
           dub build -v -b release-static
           dub test
