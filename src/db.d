@@ -1386,11 +1386,9 @@ final class Database
         if (query !is null) {
             writeln("DB: Query [", query, "]");
             writeln("DB: Parameters [", parameters.join(", "), "]");
-            writeln(
-                "DB: Error code ", error_code, " (", error_description,
-                ")\n\n", cstr(sqlite3_errmsg(db)), "\n"
-            );
         }
+        writeln("DB: Error code ", error_code, " (", error_description, ")");
+        writeln("\n", cstr(sqlite3_errmsg(db)), "\n");
 
         throw new DatabaseException(
             text("SQLite error ", error_code, " (", error_description, ")")
