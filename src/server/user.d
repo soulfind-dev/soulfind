@@ -13,7 +13,8 @@ import soulfind.defines : blue, bold, login_timeout, max_interest_length,
                           user_check_interval, UserStats, VERSION,
                           wish_interval, wish_interval_privileged;
 import soulfind.pwhash : cancel_password_task, create_salt,
-                         hash_password_async, verify_password_async;
+                         hash_password_async, HashResult,
+                         verify_password_async;
 import soulfind.server.conns : UserConnection;
 import soulfind.server.log : Log;
 import soulfind.server.messages;
@@ -108,7 +109,6 @@ final class User
             return;
         }
 
-        this.username = username;
         client_version = ClientVersion(major_version, minor_version);
 
         if (client_version.major == 0 || client_version.minor == 0) {
@@ -124,6 +124,8 @@ final class User
             );
             return;
         }
+
+        this.username = username;
 
         if (password.length == 0) {
             reject_login(LoginRejectionReason.EMPTYPASSWORD);
@@ -165,52 +167,6 @@ final class User
                                          : &password_hashed;
         const salt = create_salt();
         hash_password_async(password, salt, pbkdf2_iterations, hash_callback);
-    }
-
-    void password_hashed(string password, string hash)
-    {
-        if (authenticated) {
-            change_password(password, hash);
-            return;
-        }
-
-        if (server.db.server_private_mode) {
-            reject_login(LoginRejectionReason.SVRPRIVATE);
-            return;
-        }
-
-        if (!server.db.add_user(username, hash)) {
-            // User was added externally while registering, reauthenticate
-            const stored_hash = server.db.user_password_hash(username);
-            verify_password_async(stored_hash, password, &password_verified);
-            return;
-        }
-
-        finish_login(password);
-    }
-
-    void password_upgraded(string, string hash)
-    {
-        server.db.update_user_password(username, hash);
-    }
-
-    void password_verified(string password, bool matches, uint iterations)
-    {
-        if (!matches) {
-            if (server.db.server_private_mode)
-                reject_login(LoginRejectionReason.SVRPRIVATE);
-            else
-                reject_login(LoginRejectionReason.INVALIDPASS);
-            return;
-        }
-
-        finish_login(password);
-
-        // Upgrade password strength
-        if (iterations < pbkdf2_iterations) {
-            const is_upgrade = true;
-            hash_password(password, is_upgrade);
-        }
     }
 
     void disconnect(bool relogged = false)
@@ -325,6 +281,54 @@ final class User
             return "";
 
         return null;
+    }
+
+    private void password_hashed(HashResult result)
+    {
+        if (authenticated) {
+            change_password(result.password, result.hash);
+            return;
+        }
+
+        if (server.db.server_private_mode) {
+            reject_login(LoginRejectionReason.SVRPRIVATE);
+            return;
+        }
+
+        if (!server.db.add_user(username, result.hash)) {
+            // User was added externally while registering, reauthenticate
+            const stored_hash = server.db.user_password_hash(username);
+            verify_password_async(
+                stored_hash, result.password, &password_verified
+            );
+            return;
+        }
+
+        finish_login(result.password);
+    }
+
+    private void password_upgraded(HashResult result)
+    {
+        server.db.update_user_password(username, result.hash);
+    }
+
+    private void password_verified(HashResult result)
+    {
+        if (!result.matches) {
+            if (server.db.server_private_mode)
+                reject_login(LoginRejectionReason.SVRPRIVATE);
+            else
+                reject_login(LoginRejectionReason.INVALIDPASS);
+            return;
+        }
+
+        finish_login(result.password);
+
+        // Upgrade password strength
+        if (result.iterations < pbkdf2_iterations) {
+            const is_upgrade = true;
+            hash_password(result.password, is_upgrade);
+        }
     }
 
     private void reject_login(LoginRejectionReason reason,
