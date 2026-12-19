@@ -1933,7 +1933,7 @@ final class SRelatedSearch : SMessage
 
 final class SExcludedSearchPhrases : SMessage
 {
-    this(const(string)[] phrases) scope
+    this(string[] phrases) scope
     {
         super(ExcludedSearchPhrases);
 

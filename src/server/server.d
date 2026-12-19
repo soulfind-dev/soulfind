@@ -49,7 +49,7 @@ final class Server
     private PM[uint]                   pms;
     private Room[string]               rooms;
     private Appender!(QueuedSearch[])  queued_searches;
-    private const(string)[]            search_filters;
+    private string[]                   search_filters;
     private bool[string]               unsearchable_users;
 
 
@@ -170,12 +170,12 @@ final class Server
 
     void refresh_search_filters()
     {
-        const new_filters = db.search_filters!(SearchFilterType.client);
+        auto new_filters = db.search_filters!(SearchFilterType.client);
         if (new_filters == search_filters)
             return;
 
         search_filters = new_filters;
-        scope msg = new SExcludedSearchPhrases(search_filters);
+        scope msg = new SExcludedSearchPhrases(new_filters);
         send_to_all(msg);
     }
 
