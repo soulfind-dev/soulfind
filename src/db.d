@@ -1369,7 +1369,7 @@ final class Database
     // SQLite
 
     private void raise_sql_error(string query = null,
-                                 string[] parameters = null,
+                                 scope string[] parameters = null,
                                  int res = 0)
     {
         const error_code = extended_error_code;
@@ -1386,7 +1386,7 @@ final class Database
         );
     }
 
-    private sqlite3_stmt* statement(string query, string[] parameters)
+    private sqlite3_stmt* statement(string query, scope string[] parameters)
     {
         sqlite3_stmt* stmt;
         auto res = prepare(query, stmt);
@@ -1410,7 +1410,7 @@ final class Database
         return stmt;
     }
 
-    private string[] query(string query, string[] parameters = null)
+    private string[] query(string query, scope string[] parameters = null)
     {
         int res;
         Appender!(string[]) ret;
@@ -1425,7 +1425,8 @@ final class Database
         return ret[];
     }
 
-    private string[][] query_columns(string query, string[] parameters = null)
+    private string[][] query_columns(string query,
+                                     scope string[] parameters = null)
     {
         int res;
         Appender!(string[][]) ret;
