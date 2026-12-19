@@ -190,13 +190,13 @@ enum DistribSearch                  = 3;
 
 abstract class UMessage
 {
-    const uint              code;
-    bool                    is_valid = true;
-    private size_t          offset;
-    private const(ubyte)[]  in_buf;
+    const uint             code;
+    bool                   is_valid = true;
+    private const ubyte[]  in_buf;
+    private size_t         offset;
 
-    this(const(ubyte)[] in_buf, string in_username = null,
-         Log log = Log.all) scope
+    this(in ubyte[] in_buf, in string in_username = null,
+         in Log log = Log.all) scope
     {
         this.in_buf = in_buf;
         code = read!uint();
@@ -204,10 +204,10 @@ abstract class UMessage
         if (log == Log.disabled || !log_msg_in || code !in log_msg_codes)
             return;
 
-        if (log == Log.redacted) in_username = "[ redacted ]";
         writeln(
             "[MSG] Received <- ", blue, this.name, norm, " (code ", code,
-            ") <- from user ", blue, in_username, norm
+            ") <- from user ",
+            blue, log != Log.redacted ? in_username : "[ redacted ]", norm
         );
         if (log != Log.redacted && log_msg_rx) writeln(dim, hex, norm);
     }
@@ -254,12 +254,12 @@ abstract class UMessage
 
         if (offset + size <= in_buf.length) {
             static if (is(T == string)) {
-                const(ubyte)[] bytes = in_buf[offset .. offset + size];
+                const bytes = in_buf[offset .. offset + size];
                 offset += size;
 
                 try {
                     @trusted
-                    static string decode_utf8(const(ubyte)[] bytes) {
+                    static string decode_utf8(in ubyte[] bytes) {
                         const value = cast(string) bytes;
                         value.validate();
                         return value;
@@ -296,7 +296,7 @@ final class ULogin : UMessage
     string  checksum;        // MD5 checksum of username + password
     uint    minor_version;
 
-    this(const(ubyte)[] in_buf) scope
+    this(in ubyte[] in_buf) scope
     {
         super(in_buf, null, Log.redacted);
 
@@ -328,7 +328,7 @@ final class USetWaitPort : UMessage
     uint  obfuscation_type;
     uint  obfuscated_port;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -352,7 +352,7 @@ final class UGetPeerAddress : UMessage
 {
     string username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -364,7 +364,7 @@ final class UWatchUser : UMessage
 {
     string username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -376,7 +376,7 @@ final class UUnwatchUser : UMessage
 {
     string username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -388,7 +388,7 @@ final class UGetUserStatus : UMessage
 {
     string username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -401,7 +401,7 @@ final class USayChatroom : UMessage
     string  room_name;
     string  message;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.redacted);
 
@@ -415,7 +415,7 @@ final class UJoinRoom : UMessage
     string  room_name;
     uint    room_type;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -433,7 +433,7 @@ final class ULeaveRoom : UMessage
 {
     string room_name;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -447,7 +447,7 @@ final class UConnectToPeer : UMessage
     string  username;
     string  conn_type;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -462,7 +462,7 @@ final class UMessageUser : UMessage
     string  username;
     string  message;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.redacted);
 
@@ -475,7 +475,7 @@ final class UMessageAcked : UMessage
 {
     uint message_id;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.redacted);
 
@@ -488,7 +488,7 @@ final class UFileSearch : UMessage
     uint    token;
     string  search_term;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -502,7 +502,7 @@ final class UWishlistSearch : UMessage
     uint    token;
     string  search_term;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -513,7 +513,7 @@ final class UWishlistSearch : UMessage
 
 final class USimilarUsers : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -523,7 +523,7 @@ final class USetStatus : UMessage
 {
     uint status;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -533,7 +533,7 @@ final class USetStatus : UMessage
 
 final class UServerPing : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -544,7 +544,7 @@ final class USendConnectToken : UMessage
     string  username;
     uint    token;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -557,7 +557,7 @@ final class USendUploadSpeed : UMessage
 {
     uint speed;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -570,7 +570,7 @@ final class USharedFoldersFiles : UMessage
     uint  num_folders;
     uint  num_files;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -583,7 +583,7 @@ final class UGetUserStats : UMessage
 {
     string username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -595,7 +595,7 @@ final class UUploadSlotsFull : UMessage
 {
     uint slots_full;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -609,7 +609,7 @@ final class UUserSearch : UMessage
     uint    token;
     string  search_term;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -623,7 +623,7 @@ final class USimilarRecommendations : UMessage
 {
     string recommendation;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -635,7 +635,7 @@ final class UAddThingILike : UMessage
 {
     string item;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -647,7 +647,7 @@ final class URemoveThingILike : UMessage
 {
     string item;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -657,7 +657,7 @@ final class URemoveThingILike : UMessage
 
 final class URecommendations : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -665,7 +665,7 @@ final class URecommendations : UMessage
 
 final class UMyRecommendations : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -673,7 +673,7 @@ final class UMyRecommendations : UMessage
 
 final class UGlobalRecommendations : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -683,7 +683,7 @@ final class UUserInterests : UMessage
 {
     string username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -696,7 +696,7 @@ final class UPlaceInLineRequest : UMessage
     string  username;
     uint    token;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -707,7 +707,7 @@ final class UPlaceInLineRequest : UMessage
 
 final class URoomList : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -715,7 +715,7 @@ final class URoomList : UMessage
 
 final class UGlobalUserList : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -725,7 +725,7 @@ final class UHaveNoParent : UMessage
 {
     bool no_parent;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -737,7 +737,7 @@ final class UParentIP : UMessage
 {
     uint ip_address;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -747,7 +747,7 @@ final class UParentIP : UMessage
 
 final class UCheckPrivileges : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -757,7 +757,7 @@ final class UAcceptChildren : UMessage
 {
     bool accept;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -769,7 +769,7 @@ final class UAddThingIHate : UMessage
 {
     string item;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -781,7 +781,7 @@ final class URemoveThingIHate : UMessage
 {
     string item;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -793,7 +793,7 @@ final class UItemRecommendations : UMessage
 {
     string item;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -805,7 +805,7 @@ final class UItemSimilarUsers : UMessage
 {
     string item;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -818,7 +818,7 @@ final class USetRoomTicker : UMessage
     string  room_name;
     string  content;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -833,7 +833,7 @@ final class URoomSearch : UMessage
     uint    token;
     string  search_term;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -847,7 +847,7 @@ final class UUserPrivileged : UMessage
 {
     string username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -860,7 +860,7 @@ final class UGivePrivileges : UMessage
     string    username;
     Duration  duration;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -874,7 +874,7 @@ final class UNotifyPrivileges : UMessage
     uint    token;
     string  username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -887,7 +887,7 @@ final class UBranchLevel : UMessage
 {
     uint level;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -899,7 +899,7 @@ final class UBranchRoot : UMessage
 {
     string username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -911,7 +911,7 @@ final class UChildDepth : UMessage
 {
     uint depth;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -924,7 +924,7 @@ final class UAddRoomMember : UMessage
     string  room_name;
     string  username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -938,7 +938,7 @@ final class URemoveRoomMember : UMessage
     string  room_name;
     string  username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -951,7 +951,7 @@ final class UCancelRoomMembership : UMessage
 {
     string room_name;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -963,7 +963,7 @@ final class UCancelRoomOwnership : UMessage
 {
     string room_name;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -975,7 +975,7 @@ final class UEnableRoomInvitations : UMessage
 {
     bool enable;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -987,7 +987,7 @@ final class UChangePassword : UMessage
 {
     string password;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.redacted);
 
@@ -1000,7 +1000,7 @@ final class UAddRoomOperator : UMessage
     string  room_name;
     string  username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -1014,7 +1014,7 @@ final class URemoveRoomOperator : UMessage
     string  room_name;
     string  username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -1027,7 +1027,7 @@ final class UCancelRoomOperatorship : UMessage
 {
     string room_name;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -1040,7 +1040,7 @@ final class UMessageUsers : UMessage
     string[]  usernames;
     string    message;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.redacted);
 
@@ -1051,7 +1051,7 @@ final class UMessageUsers : UMessage
 
 final class UJoinGlobalRoom : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -1059,7 +1059,7 @@ final class UJoinGlobalRoom : UMessage
 
 final class ULeaveGlobalRoom : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -1069,7 +1069,7 @@ final class URelatedSearch : UMessage
 {
     string search_term;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -1082,7 +1082,7 @@ final class UCantConnectToPeer : UMessage
     uint    token;
     string  username;
 
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -1093,7 +1093,7 @@ final class UCantConnectToPeer : UMessage
 
 final class UUnknownMessage : UMessage
 {
-    this(const(ubyte)[] in_buf, string in_username) scope
+    this(in ubyte[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.disabled);
 
@@ -1114,7 +1114,7 @@ abstract class SMessage
     const uint                  code;
     private Appender!(ubyte[])  out_buf;
 
-    this(uint code) scope
+    this(in uint code) scope
     {
         this.code = code;
         write!uint(code);
@@ -1147,7 +1147,7 @@ abstract class SMessage
         return out_buf[];
     }
 
-    private void write(T)(T value) scope
+    private void write(T)(in T value) scope
         if (is(T == bool) || is(T == ubyte) || is(T == ushort)
             || is(T == int) || is(T == uint) || is(T == string))
     {
@@ -1163,8 +1163,8 @@ abstract class SMessage
 
 final class SLoginAccepted : SMessage
 {
-    this(string motd, uint ip_address, string checksum,
-         bool is_supporter) scope
+    this(in string motd, in uint ip_address, in string checksum,
+         in bool is_supporter) scope
     {
         super(Login);
 
@@ -1180,7 +1180,7 @@ final class SLoginAccepted : SMessage
 
 final class SLoginRejected : SMessage
 {
-    this(LoginRejection rejection) scope
+    this(in LoginRejection rejection) scope
     {
         super(Login);
 
@@ -1196,8 +1196,8 @@ final class SLoginRejected : SMessage
 
 final class SGetPeerAddress : SMessage
 {
-    this(string username, uint ip_address, uint port, uint obfuscation_type,
-         ushort obfuscated_port) scope
+    this(in string username, in uint ip_address, in uint port,
+         in uint obfuscation_type, in ushort obfuscated_port) scope
     {
         super(GetPeerAddress);
 
@@ -1211,8 +1211,8 @@ final class SGetPeerAddress : SMessage
 
 final class SWatchUser : SMessage
 {
-    this(string username, bool exists, uint status, uint upload_speed,
-         uint num_files, uint num_folders) scope
+    this(in string username, in bool exists, in uint status,
+         in uint upload_speed, in uint num_files, in uint num_folders) scope
     {
         super(WatchUser);
 
@@ -1233,7 +1233,7 @@ final class SWatchUser : SMessage
 
 final class SGetUserStatus : SMessage
 {
-    this(string username, uint status, bool privileged) scope
+    this(in string username, in uint status, in bool privileged) scope
     {
         super(GetUserStatus);
 
@@ -1245,7 +1245,7 @@ final class SGetUserStatus : SMessage
 
 final class SSayChatroom : SMessage
 {
-    this(string room_name, string username, string message) scope
+    this(in string room_name, in string username, in string message) scope
     {
         super(SayChatroom);
 
@@ -1257,10 +1257,10 @@ final class SSayChatroom : SMessage
 
 final class SRoomList : SMessage
 {
-    this(RoomStats[] rooms,
-         RoomStats[] rooms_owner,
-         RoomStats[] rooms_member,
-         string[] rooms_operator) scope
+    this(in RoomStats[] rooms,
+         in RoomStats[] rooms_owner,
+         in RoomStats[] rooms_member,
+         in string[] rooms_operator) scope
     {
         super(RoomList);
 
@@ -1296,8 +1296,8 @@ final class SRoomList : SMessage
 
 final class SJoinRoom : SMessage
 {
-    this(string room_name, User[string] users, string owner = null,
-         string[] operators = null) scope
+    this(in string room_name, in User[string] users, in string owner = null,
+         in string[] operators = null) scope
     {
         super(JoinRoom);
 
@@ -1338,7 +1338,7 @@ final class SJoinRoom : SMessage
 
 final class SLeaveRoom : SMessage
 {
-    this(string room_name) scope
+    this(in string room_name) scope
     {
         super(LeaveRoom);
 
@@ -1348,9 +1348,9 @@ final class SLeaveRoom : SMessage
 
 final class SUserJoinedRoom : SMessage
 {
-    this(string room_name, string username, uint status,
-         uint upload_speed, uint upload_slots_full, uint num_files,
-         uint num_folders) scope
+    this(in string room_name, in string username, in uint status,
+         in uint upload_speed, in uint upload_slots_full, in uint num_files,
+         in uint num_folders) scope
     {
         super(UserJoinedRoom);
 
@@ -1369,7 +1369,7 @@ final class SUserJoinedRoom : SMessage
 
 final class SUserLeftRoom : SMessage
 {
-    this(string room_name, string username) scope
+    this(in string room_name, in string username) scope
     {
         super(UserLeftRoom);
 
@@ -1380,9 +1380,9 @@ final class SUserLeftRoom : SMessage
 
 final class SConnectToPeer : SMessage
 {
-    this(string username, string conn_type, uint ip_address, uint port,
-         uint token, bool privileged, uint obfuscation_type,
-         uint obfuscated_port) scope
+    this(in string username, in string conn_type, in uint ip_address,
+         in uint port, in uint token, in bool privileged,
+         in uint obfuscation_type, in uint obfuscated_port) scope
     {
         super(ConnectToPeer);
 
@@ -1399,8 +1399,8 @@ final class SConnectToPeer : SMessage
 
 final class SMessageUser : SMessage
 {
-    this(uint message_id, const SysTime timestamp, string username,
-         string message, bool is_new_message) scope
+    this(in uint message_id, in SysTime timestamp, in string username,
+         in string message, in bool is_new_message) scope
     {
         super(MessageUser);
 
@@ -1418,7 +1418,7 @@ final class SMessageUser : SMessage
 
 final class SFileSearch : SMessage
 {
-    this(string username, uint token, string search_term) scope
+    this(in string username, in uint token, in string search_term) scope
     {
         super(FileSearch);
 
@@ -1430,7 +1430,7 @@ final class SFileSearch : SMessage
 
 final class SSendConnectToken : SMessage
 {
-    this(string username, uint token) scope
+    this(in string username, in uint token) scope
     {
         super(SendConnectToken);
 
@@ -1441,8 +1441,8 @@ final class SSendConnectToken : SMessage
 
 final class SGetUserStats : SMessage
 {
-    this(string username, uint upload_speed, uint num_files,
-         uint num_folders) scope
+    this(in string username, in uint upload_speed, in uint num_files,
+         in uint num_folders) scope
     {
         super(GetUserStats);
 
@@ -1457,7 +1457,7 @@ final class SGetUserStats : SMessage
 
 final class SUploadSlotsFull : SMessage
 {
-    this(string username, uint slots_full) scope
+    this(in string username, in uint slots_full) scope
     {
         super(UploadSlotsFull);
 
@@ -1468,7 +1468,7 @@ final class SUploadSlotsFull : SMessage
 
 final class SRecommendations : SMessage
 {
-    this(LimitedRecommendations recommendations) scope
+    this(in LimitedRecommendations recommendations) scope
     {
         super(Recommendations);
 
@@ -1489,7 +1489,7 @@ final class SRecommendations : SMessage
 
 final class SMyRecommendations : SMessage
 {
-    this(string[] recommendations) scope
+    this(in string[] recommendations) scope
     {
         super(MyRecommendations);
 
@@ -1503,7 +1503,7 @@ final class SMyRecommendations : SMessage
 
 final class SGlobalRecommendations : SMessage
 {
-    this(LimitedRecommendations recommendations) scope
+    this(in LimitedRecommendations recommendations) scope
     {
         super(GlobalRecommendations);
 
@@ -1524,7 +1524,9 @@ final class SGlobalRecommendations : SMessage
 
 final class SUserInterests : SMessage
 {
-    this(string user, string[] liked_items, string[] hated_items) scope
+    this(in string user,
+         in string[] liked_items,
+         in string[] hated_items) scope
     {
         super(UserInterests);
 
@@ -1548,7 +1550,7 @@ final class SRelogged : SMessage
 
 final class SSimilarRecommendations : SMessage
 {
-    this(string recommendation, string[] similar_recommendations) scope
+    this(in string recommendation, in string[] similar_recommendations) scope
     {
         super(SimilarRecommendations);
 
@@ -1561,7 +1563,7 @@ final class SSimilarRecommendations : SMessage
 
 final class SAdminMessage : SMessage
 {
-    this(string message) scope
+    this(in string message) scope
     {
         super(AdminMessage);
 
@@ -1571,7 +1573,7 @@ final class SAdminMessage : SMessage
 
 final class SPlaceInLineRequest : SMessage
 {
-    this(string username, uint token) scope
+    this(in string username, in uint token) scope
     {
         super(PlaceInLineRequest);
 
@@ -1582,7 +1584,7 @@ final class SPlaceInLineRequest : SMessage
 
 final class SPrivilegedUsers : SMessage
 {
-    this(string[] users) scope
+    this(in string[] users) scope
     {
         super(PrivilegedUsers);
 
@@ -1594,7 +1596,7 @@ final class SPrivilegedUsers : SMessage
 
 final class SParentMinSpeed : SMessage
 {
-    this(uint speed) scope
+    this(in uint speed) scope
     {
         super(ParentMinSpeed);
 
@@ -1604,7 +1606,7 @@ final class SParentMinSpeed : SMessage
 
 final class SParentSpeedRatio : SMessage
 {
-    this(uint ratio) scope
+    this(in uint ratio) scope
     {
         super(ParentSpeedRatio);
 
@@ -1614,7 +1616,7 @@ final class SParentSpeedRatio : SMessage
 
 final class SCheckPrivileges : SMessage
 {
-    this(Duration duration) scope
+    this(in Duration duration) scope
     {
         super(CheckPrivileges);
 
@@ -1638,7 +1640,7 @@ final class SEmbeddedMessage : SMessage
 
 final class SPossibleParents : SMessage
 {
-    this(InternetAddress[string] parents) scope
+    this(in InternetAddress[string] parents) scope
     {
         super(PossibleParents);
 
@@ -1653,7 +1655,7 @@ final class SPossibleParents : SMessage
 
 final class SWishlistInterval : SMessage
 {
-    this(Duration interval) scope
+    this(in Duration interval) scope
     {
         super(WishlistInterval);
 
@@ -1666,7 +1668,7 @@ final class SWishlistInterval : SMessage
 
 final class SSimilarUsers : SMessage
 {
-    this(SimilarUser[] users) scope
+    this(in SimilarUser[] users) scope
     {
         super(SimilarUsers);
 
@@ -1681,7 +1683,7 @@ final class SSimilarUsers : SMessage
 
 final class SItemRecommendations : SMessage
 {
-    this(string item, Recommendation[] recommendations) scope
+    this(in string item, in Recommendation[] recommendations) scope
     {
         super(ItemRecommendations);
 
@@ -1698,7 +1700,7 @@ final class SItemRecommendations : SMessage
 
 final class SItemSimilarUsers : SMessage
 {
-    this(string item, string[] usernames) scope
+    this(in string item, in string[] usernames) scope
     {
         super(ItemSimilarUsers);
 
@@ -1710,7 +1712,7 @@ final class SItemSimilarUsers : SMessage
 
 final class SRoomTickers : SMessage
 {
-    this(string room_name, RoomTicker[] tickers) scope
+    this(in string room_name, in RoomTicker[] tickers) scope
     {
         super(RoomTickers);
 
@@ -1725,7 +1727,7 @@ final class SRoomTickers : SMessage
 
 final class SRoomTickerAdded : SMessage
 {
-    this(string room_name, string username, string content) scope
+    this(in string room_name, in string username, in string content) scope
     {
         super(RoomTickerAdded);
 
@@ -1737,7 +1739,7 @@ final class SRoomTickerAdded : SMessage
 
 final class SRoomTickerRemoved : SMessage
 {
-    this(string room_name, string username) scope
+    this(in string room_name, in string username) scope
     {
         super(RoomTickerRemoved);
 
@@ -1748,7 +1750,7 @@ final class SRoomTickerRemoved : SMessage
 
 final class SUserPrivileged : SMessage
 {
-    this(string username, bool privileged) scope
+    this(in string username, in bool privileged) scope
     {
         super(UserPrivileged);
 
@@ -1759,7 +1761,7 @@ final class SUserPrivileged : SMessage
 
 final class SAckNotifyPrivileges : SMessage
 {
-    this(uint token) scope
+    this(in uint token) scope
     {
         super(AckNotifyPrivileges);
 
@@ -1777,7 +1779,7 @@ final class SResetDistributed : SMessage
 
 final class SRoomMembers : SMessage
 {
-    this(string room_name, string[] usernames) scope
+    this(in string room_name, in string[] usernames) scope
     {
         super(RoomMembers);
 
@@ -1789,7 +1791,7 @@ final class SRoomMembers : SMessage
 
 final class SAddRoomMember : SMessage
 {
-    this(string room_name, string username) scope
+    this(in string room_name, in string username) scope
     {
         super(AddRoomMember);
 
@@ -1800,7 +1802,7 @@ final class SAddRoomMember : SMessage
 
 final class SRemoveRoomMember : SMessage
 {
-    this(string room_name, string username) scope
+    this(in string room_name, in string username) scope
     {
         super(RemoveRoomMember);
 
@@ -1811,7 +1813,7 @@ final class SRemoveRoomMember : SMessage
 
 final class SRoomMembershipGranted : SMessage
 {
-    this(string room_name) scope
+    this(in string room_name) scope
     {
         super(RoomMembershipGranted);
 
@@ -1821,7 +1823,7 @@ final class SRoomMembershipGranted : SMessage
 
 final class SRoomMembershipRevoked : SMessage
 {
-    this(string room_name) scope
+    this(in string room_name) scope
     {
         super(RoomMembershipRevoked);
 
@@ -1831,7 +1833,7 @@ final class SRoomMembershipRevoked : SMessage
 
 final class SEnableRoomInvitations : SMessage
 {
-    this(bool enable) scope
+    this(in bool enable) scope
     {
         super(EnableRoomInvitations);
 
@@ -1841,7 +1843,7 @@ final class SEnableRoomInvitations : SMessage
 
 final class SChangePassword : SMessage
 {
-    this(string password) scope
+    this(in string password) scope
     {
         super(ChangePassword);
 
@@ -1851,7 +1853,7 @@ final class SChangePassword : SMessage
 
 final class SAddRoomOperator : SMessage
 {
-    this(string room_name, string username) scope
+    this(in string room_name, in string username) scope
     {
         super(AddRoomOperator);
 
@@ -1862,7 +1864,7 @@ final class SAddRoomOperator : SMessage
 
 final class SRemoveRoomOperator : SMessage
 {
-    this(string room_name, string username) scope
+    this(in string room_name, in string username) scope
     {
         super(RemoveRoomOperator);
 
@@ -1873,7 +1875,7 @@ final class SRemoveRoomOperator : SMessage
 
 final class SRoomOperatorshipGranted : SMessage
 {
-    this(string room_name) scope
+    this(in string room_name) scope
     {
         super(RoomOperatorshipGranted);
 
@@ -1883,7 +1885,7 @@ final class SRoomOperatorshipGranted : SMessage
 
 final class SRoomOperatorshipRevoked : SMessage
 {
-    this(string room_name) scope
+    this(in string room_name) scope
     {
         super(RoomOperatorshipRevoked);
 
@@ -1893,7 +1895,7 @@ final class SRoomOperatorshipRevoked : SMessage
 
 final class SRoomOperators : SMessage
 {
-    this(string room_name, string[] usernames) scope
+    this(in string room_name, in string[] usernames) scope
     {
         super(RoomOperators);
 
@@ -1905,7 +1907,7 @@ final class SRoomOperators : SMessage
 
 final class SGlobalRoomMessage : SMessage
 {
-    this(string room_name, string username, string message) scope
+    this(in string room_name, in string username, in string message) scope
     {
         super(GlobalRoomMessage);
 
@@ -1917,7 +1919,7 @@ final class SGlobalRoomMessage : SMessage
 
 final class SRelatedSearch : SMessage
 {
-    this(string search_term, RelatedSearchTerm[] related_terms) scope
+    this(in string search_term, in RelatedSearchTerm[] related_terms) scope
     {
         super(RelatedSearch);
 
@@ -1933,7 +1935,7 @@ final class SRelatedSearch : SMessage
 
 final class SExcludedSearchPhrases : SMessage
 {
-    this(string[] phrases) scope
+    this(in string[] phrases) scope
     {
         super(ExcludedSearchPhrases);
 
@@ -1944,7 +1946,7 @@ final class SExcludedSearchPhrases : SMessage
 
 final class SCantConnectToPeer : SMessage
 {
-    this(uint token) scope
+    this(in uint token) scope
     {
         super(CantConnectToPeer);
 
@@ -1954,7 +1956,7 @@ final class SCantConnectToPeer : SMessage
 
 final class SCantCreateRoom : SMessage
 {
-    this(string room_name) scope
+    this(in string room_name) scope
     {
         super(CantCreateRoom);
 
@@ -1964,7 +1966,7 @@ final class SCantCreateRoom : SMessage
 
 final class SDistribSearch : SMessage
 {
-    this(string username, uint token, string search_term) scope
+    this(in string username, in uint token, in string search_term) scope
     {
         super(DistribSearch);
 

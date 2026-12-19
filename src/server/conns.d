@@ -226,12 +226,14 @@ final class UserConnection
         const msg_buf = msg.bytes;
         const msg_len = msg_buf.length;
         const offset = out_buf.length;
+        const logged_username = log != Log.redacted ?
+            target_username :
+            "[ redacted ]";
 
-        if (log == Log.redacted) target_username = "[ redacted ]";
         if (log != Log.disabled && log_msg_out && code in log_msg_codes) {
             writeln(
                 "[MSG] Transmit -> ", blue, msg.name, norm, " (code ", code,
-                ") -> to user ", blue, target_username, norm
+                ") -> to user ", blue, logged_username, norm
             );
             if (log != Log.redacted && log_msg_tx) writeln(dim, msg.hex, norm);
         }
@@ -239,7 +241,7 @@ final class UserConnection
         if (msg_len > uint.max) {
             writeln(
                 "Message ", red, msg.name, norm, " (code ", code,
-                ") of ", msg_len, " bytes to user ", blue, target_username,
+                ") of ", msg_len, " bytes to user ", blue, logged_username,
                 norm, " is too large, not sending"
             );
             return;
@@ -423,7 +425,7 @@ final class UserConnection
 
     private bool handle_message(User target_user)
     {
-        const(ubyte)[] msg_buf = in_buf[0 .. in_msg_size];
+        const msg_buf = in_buf[0 .. in_msg_size];
         const code = msg_buf.peek!(uint, Endian.littleEndian);
         const success = msg_handler.handle_message(target_user, code, msg_buf);
 
