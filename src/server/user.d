@@ -167,52 +167,6 @@ final class User
         hash_password_async(password, salt, pbkdf2_iterations, hash_callback);
     }
 
-    void password_hashed(string password, string hash)
-    {
-        if (authenticated) {
-            change_password(password, hash);
-            return;
-        }
-
-        if (server.db.server_private_mode) {
-            reject_login(LoginRejectionReason.SVRPRIVATE);
-            return;
-        }
-
-        if (!server.db.add_user(username, hash)) {
-            // User was added externally while registering, reauthenticate
-            const stored_hash = server.db.user_password_hash(username);
-            verify_password_async(stored_hash, password, &password_verified);
-            return;
-        }
-
-        finish_login(password);
-    }
-
-    void password_upgraded(string, string hash)
-    {
-        server.db.update_user_password(username, hash);
-    }
-
-    void password_verified(string password, bool matches, uint iterations)
-    {
-        if (!matches) {
-            if (server.db.server_private_mode)
-                reject_login(LoginRejectionReason.SVRPRIVATE);
-            else
-                reject_login(LoginRejectionReason.INVALIDPASS);
-            return;
-        }
-
-        finish_login(password);
-
-        // Upgrade password strength
-        if (iterations < pbkdf2_iterations) {
-            const is_upgrade = true;
-            hash_password(password, is_upgrade);
-        }
-    }
-
     void disconnect(bool relogged = false)
     {
         if (!disconnecting) {
@@ -395,6 +349,53 @@ final class User
 
         scope response_msg = new SChangePassword(password);
         send_message!(Log.redacted)(response_msg);
+    }
+
+    private void password_hashed(string password, string hash)
+    {
+        if (authenticated) {
+            change_password(password, hash);
+            return;
+        }
+
+        if (server.db.server_private_mode) {
+            reject_login(LoginRejectionReason.SVRPRIVATE);
+            return;
+        }
+
+        if (!server.db.add_user(username, hash)) {
+            // User was added externally while registering, reauthenticate
+            const stored_hash = server.db.user_password_hash(username);
+            verify_password_async(stored_hash, password, &password_verified);
+            return;
+        }
+
+        finish_login(password);
+    }
+
+    private void password_upgraded(string, string hash)
+    {
+        server.db.update_user_password(username, hash);
+    }
+
+    private void password_verified(string password, bool matches,
+                                   uint iterations)
+    {
+        if (!matches) {
+            if (server.db.server_private_mode)
+                reject_login(LoginRejectionReason.SVRPRIVATE);
+            else
+                reject_login(LoginRejectionReason.INVALIDPASS);
+            return;
+        }
+
+        finish_login(password);
+
+        // Upgrade password strength
+        if (iterations < pbkdf2_iterations) {
+            const is_upgrade = true;
+            hash_password(password, is_upgrade);
+        }
     }
 
 
