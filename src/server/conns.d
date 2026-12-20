@@ -336,8 +336,6 @@ final class UserConnection
         int TCP_KEEPIDLE;
         int TCP_KEEPINTVL;
         int TCP_KEEPCNT;
-        int TCP_KEEPALIVE_ABORT_THRESHOLD;
-        int TCP_KEEPALIVE_THRESHOLD;
 
         version (linux) {
             TCP_KEEPIDLE                   = 0x4;
@@ -369,10 +367,6 @@ final class UserConnection
             TCP_KEEPINTVL                  = 0x200;
             TCP_KEEPCNT                    = 0x400;
         }
-        version (Solaris) {
-            TCP_KEEPALIVE_THRESHOLD        = 0x16;
-            TCP_KEEPALIVE_ABORT_THRESHOLD  = 0x17;
-        }
 
         enum idle = 60;
         enum interval = 5;
@@ -390,18 +384,6 @@ final class UserConnection
         if (TCP_KEEPCNT)
             sock.setOption(
                 SocketOptionLevel.TCP, cast(SocketOption) TCP_KEEPCNT, count
-            );
-        if (TCP_KEEPALIVE_THRESHOLD)
-            sock.setOption(
-                SocketOptionLevel.TCP,
-                cast(SocketOption) TCP_KEEPALIVE_THRESHOLD,
-                idle * 1000              // milliseconds
-            );
-        if (TCP_KEEPALIVE_ABORT_THRESHOLD)
-            sock.setOption(
-                SocketOptionLevel.TCP,
-                cast(SocketOption) TCP_KEEPALIVE_ABORT_THRESHOLD,
-                count * interval * 1000  // milliseconds
             );
 
         sock.setOption(SocketOptionLevel.SOCKET, SocketOption.KEEPALIVE, true);
