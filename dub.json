@@ -16,11 +16,6 @@
             "dflags-linux-ldc": ["-static"],
             "dflags-gdc": ["-flto"],
             "dflags-ldc": ["-flto=full"]
-        },
-        "profile-build": {
-            "buildOptions": ["debugMode", "debugInfo"],
-            "dflags-dmd": ["-ftime-trace", "-ftime-trace-file=$PACKAGE_DIR/tracebuild.json"],
-            "dflags-ldc": ["-ftime-trace", "-ftime-trace-file=$PACKAGE_DIR/tracebuild.json"]
         }
     },
     "configurations": [
@@ -52,7 +47,14 @@
             "libs-windows-x86": ["$PACKAGE_DIR/lib/winsqlite3-x86"],
             "libs-windows-x86_64": ["$PACKAGE_DIR/lib/winsqlite3-x64"],
             "libs-windows-aarch64": ["$PACKAGE_DIR/lib/winsqlite3-arm64"],
-            "excludedSourceFiles": ["src/setup/*", "src/tests/*"]
+            "excludedSourceFiles": ["src/setup/*", "src/tests/*"],
+            "buildTypes": {
+                "profile-build": {
+                    "buildOptions": ["debugMode", "debugInfo"],
+                    "dflags-dmd": ["-ftime-trace", "-ftime-trace-file=$PACKAGE_DIR/tracebuild.json"],
+                    "dflags-ldc": ["-ftime-trace", "-ftime-trace-file=$PACKAGE_DIR/tracebuild.json"]
+                }
+            }
         },
         {
             "name": "setup",
@@ -63,7 +65,14 @@
             "libs-windows-x86": ["$PACKAGE_DIR/lib/winsqlite3-x86"],
             "libs-windows-x86_64": ["$PACKAGE_DIR/lib/winsqlite3-x64"],
             "libs-windows-aarch64": ["$PACKAGE_DIR/lib/winsqlite3-arm64"],
-            "excludedSourceFiles": ["src/server/*", "src/tests/*"]
+            "excludedSourceFiles": ["src/server/*", "src/tests/*"],
+            "buildTypes": {
+                "profile-build": {
+                    "buildOptions": ["debugMode", "debugInfo"],
+                    "dflags-dmd": ["-ftime-trace", "-ftime-trace-file=$PACKAGE_DIR/tracebuild.json"],
+                    "dflags-ldc": ["-ftime-trace", "-ftime-trace-file=$PACKAGE_DIR/tracebuild.json"]
+                }
+            }
         }
     ]
 }

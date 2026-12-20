@@ -83,7 +83,7 @@ To identify parts of the codebase that take the longest to compile and have
 deep call stacks, run:
 
 ```sh
-dub build -b profile-build
+dub build -b profile-build :server
 ```
 
 This will emit a `tracebuild.json` file in the project root. You can inspect
