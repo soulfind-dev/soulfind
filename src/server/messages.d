@@ -1143,7 +1143,7 @@ abstract class SMessage
         return output[0 .. $ - 1];
     }
 
-    ubyte[] bytes() scope
+    const bytes() scope
     {
         return out_buf[];
     }
@@ -1630,7 +1630,7 @@ final class SCheckPrivileges : SMessage
 
 final class SEmbeddedMessage : SMessage
 {
-    this(SMessage distributed_message) scope
+    this(in SMessage distributed_message) scope
     {
         super(EmbeddedMessage);
 
