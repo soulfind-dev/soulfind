@@ -89,3 +89,20 @@ dub build -b profile-build
 This will emit a `tracebuild.json` file in the project root. You can inspect
 the file with tools that support the Chrome Trace Event format, such as
 [Perfetto](https://ui.perfetto.dev/).
+
+
+## Runtime Profiling
+
+To identify where CPU time is spent during runtime, run the server with
+profiling enabled:
+
+```sh
+rm -f trace.* | dub run -b profile :server
+```
+
+After exiting, use [profdump](http://profdump.dub.pm/) to list functions using
+the most CPU time:
+
+```sh
+dub run profdump -- --blame
+```
