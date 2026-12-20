@@ -22,6 +22,7 @@ import std.utf : UTFException, validate;
 
 enum LoginRejectionReason : string
 {
+    none             = null,
     INVALIDUSERNAME  = "INVALIDUSERNAME",
     EMPTYPASSWORD    = "EMPTYPASSWORD",
     INVALIDPASS      = "INVALIDPASS",

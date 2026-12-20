@@ -224,9 +224,10 @@ final class User
             server.del_user(username);
 
             if (!authenticated) {
-                if (login_rejection.reason) writeln(
+                const reason = login_rejection.reason;
+                if (reason != LoginRejectionReason.none) writeln(
                     "User ", red, username, norm, " denied (", red,
-                    login_rejection.reason, norm, ")"
+                    cast(string) reason, norm, ")"
                 );
             }
             else {
