@@ -24,7 +24,7 @@ import std.array : Appender;
 import std.ascii : isPrintable;
 import std.conv : text;
 import std.datetime : Clock, Duration, MonoTime, seconds, SysTime;
-import std.digest : digest, LetterCase, toHexString;
+import std.digest : digest;
 import std.digest.md : MD5;
 import std.random : uniform;
 import std.socket : InternetAddress;
@@ -323,11 +323,8 @@ final class User
         server.add_user(this);
         watch(username);
 
-        const checksum = toHexString!(LetterCase.lower)(
-            cast(ubyte[]) digest!MD5(password)
-        );
         scope response_msg = new SLoginAccepted(
-            motd, address.addr, checksum, supporter
+            motd, address.addr, digest!MD5(password), supporter
         );
         scope wish_interval_msg = new SWishlistInterval(
             privileged ? wish_interval_privileged : wish_interval

@@ -59,7 +59,7 @@ string create_salt()
         offset += uint.sizeof;
     }
 
-    return toHexString!(LetterCase.lower)(cast(ubyte[]) salt);
+    return (cast(ubyte[]) salt).toHexString!(LetterCase.lower);
 }
 
 string hash_password(string password, string salt, uint iterations)

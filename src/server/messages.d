@@ -14,6 +14,7 @@ import std.ascii : hexDigits;
 import std.bitmanip : Endian, nativeToLittleEndian, peek;
 import std.conv : text;
 import std.datetime : days, Duration, SysTime;
+import std.digest : LetterCase, toHexString;
 import std.socket : InternetAddress;
 import std.stdio : writeln;
 import std.utf : UTFException, validate;
@@ -1164,7 +1165,7 @@ abstract class SMessage
 
 final class SLoginAccepted : SMessage
 {
-    this(in string motd, in uint ip_address, in string checksum,
+    this(in string motd, in uint ip_address, in ubyte[16] checksum,
          in bool is_supporter) scope
     {
         super(Login);
@@ -1174,7 +1175,7 @@ final class SLoginAccepted : SMessage
         write!bool(success);
         write!string(motd);
         write!uint(ip_address);
-        write!string(checksum);
+        write!string(checksum.toHexString!(LetterCase.lower));
         write!bool(is_supporter);
     }
 }
