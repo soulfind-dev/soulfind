@@ -180,7 +180,7 @@ final class UserConnection
     private Selector        selector;
     private MessageHandler  msg_handler;
 
-    private ubyte[]         in_buf;
+    private const(ubyte)[]  in_buf;
     private long            in_msg_size = -1;
     private ubyte[]         out_buf;
 
