@@ -24,7 +24,7 @@ final class MessageHandler
         this.server = server;
     }
 
-    bool handle_message(User user, uint code, in ubyte[] msg_buf)
+    bool handle_message(User user, uint code, in immutable(ubyte)[] msg_buf)
     {
         if (!user.authenticated && code != Login)
             return false;

@@ -192,12 +192,12 @@ enum DistribSearch                  = 3;
 
 abstract class UMessage
 {
-    const uint             code;
-    bool                   is_valid = true;
-    private const ubyte[]  in_buf;
-    private size_t         offset;
+    const uint      code;
+    bool            is_valid = true;
+    private size_t  offset;
+    private const immutable(ubyte)[] in_buf;
 
-    this(in ubyte[] in_buf, in string in_username = null,
+    this(in immutable(ubyte)[] in_buf, in string in_username = null,
          in Log log = Log.all) scope
     {
         this.in_buf = in_buf;
@@ -260,13 +260,9 @@ abstract class UMessage
                 offset += size;
 
                 try {
-                    @trusted
-                    static string decode_utf8(in ubyte[] bytes) {
-                        const value = cast(string) bytes;
-                        value.validate();
-                        return value;
-                    }
-                    value = decode_utf8(bytes);
+                    // Validate UTF-8
+                    value = cast(string) bytes;
+                    value.validate();
                 }
                 catch (UTFException) {
                     // Latin-1 fallback
@@ -298,7 +294,7 @@ final class ULogin : UMessage
     const string  checksum;        // MD5 checksum of username + password
     const uint    minor_version;
 
-    this(in ubyte[] in_buf) scope
+    this(in immutable(ubyte)[] in_buf) scope
     {
         super(in_buf, null, Log.redacted);
 
@@ -330,7 +326,7 @@ final class USetWaitPort : UMessage
     const uint  obfuscation_type;
     const uint  obfuscated_port;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -354,7 +350,7 @@ final class UGetPeerAddress : UMessage
 {
     const string username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -366,7 +362,7 @@ final class UWatchUser : UMessage
 {
     const string username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -378,7 +374,7 @@ final class UUnwatchUser : UMessage
 {
     const string username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -390,7 +386,7 @@ final class UGetUserStatus : UMessage
 {
     const string username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -403,7 +399,7 @@ final class USayChatroom : UMessage
     const string  room_name;
     const string  message;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.redacted);
 
@@ -417,7 +413,7 @@ final class UJoinRoom : UMessage
     const string  room_name;
     const uint    room_type;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -435,7 +431,7 @@ final class ULeaveRoom : UMessage
 {
     const string room_name;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -449,7 +445,7 @@ final class UConnectToPeer : UMessage
     const string  username;
     const string  conn_type;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -464,7 +460,7 @@ final class UMessageUser : UMessage
     const string  username;
     const string  message;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.redacted);
 
@@ -477,7 +473,7 @@ final class UMessageAcked : UMessage
 {
     const uint message_id;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.redacted);
 
@@ -490,7 +486,7 @@ final class UFileSearch : UMessage
     const uint    token;
     const string  search_term;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -504,7 +500,7 @@ final class UWishlistSearch : UMessage
     const uint    token;
     const string  search_term;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -515,7 +511,7 @@ final class UWishlistSearch : UMessage
 
 final class USimilarUsers : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -525,7 +521,7 @@ final class USetStatus : UMessage
 {
     const uint status;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -535,7 +531,7 @@ final class USetStatus : UMessage
 
 final class UServerPing : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -546,7 +542,7 @@ final class USendConnectToken : UMessage
     const string  username;
     const uint    token;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -559,7 +555,7 @@ final class USendUploadSpeed : UMessage
 {
     const uint speed;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -572,7 +568,7 @@ final class USharedFoldersFiles : UMessage
     const uint  num_folders;
     const uint  num_files;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -585,7 +581,7 @@ final class UGetUserStats : UMessage
 {
     const string username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -597,7 +593,7 @@ final class UUploadSlotsFull : UMessage
 {
     const uint slots_full;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -611,7 +607,7 @@ final class UUserSearch : UMessage
     const uint    token;
     const string  search_term;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -625,7 +621,7 @@ final class USimilarRecommendations : UMessage
 {
     const string recommendation;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -637,7 +633,7 @@ final class UAddThingILike : UMessage
 {
     const string item;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -649,7 +645,7 @@ final class URemoveThingILike : UMessage
 {
     const string item;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -659,7 +655,7 @@ final class URemoveThingILike : UMessage
 
 final class URecommendations : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -667,7 +663,7 @@ final class URecommendations : UMessage
 
 final class UMyRecommendations : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -675,7 +671,7 @@ final class UMyRecommendations : UMessage
 
 final class UGlobalRecommendations : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -685,7 +681,7 @@ final class UUserInterests : UMessage
 {
     const string username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -698,7 +694,7 @@ final class UPlaceInLineRequest : UMessage
     const string  username;
     const uint    token;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -709,7 +705,7 @@ final class UPlaceInLineRequest : UMessage
 
 final class URoomList : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -717,7 +713,7 @@ final class URoomList : UMessage
 
 final class UGlobalUserList : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -727,7 +723,7 @@ final class UHaveNoParent : UMessage
 {
     const bool no_parent;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -739,7 +735,7 @@ final class UParentIP : UMessage
 {
     const uint ip_address;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -749,7 +745,7 @@ final class UParentIP : UMessage
 
 final class UCheckPrivileges : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -759,7 +755,7 @@ final class UAcceptChildren : UMessage
 {
     const bool accept;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -771,7 +767,7 @@ final class UAddThingIHate : UMessage
 {
     const string item;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -783,7 +779,7 @@ final class URemoveThingIHate : UMessage
 {
     const string item;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -795,7 +791,7 @@ final class UItemRecommendations : UMessage
 {
     const string item;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -807,7 +803,7 @@ final class UItemSimilarUsers : UMessage
 {
     const string item;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -820,7 +816,7 @@ final class USetRoomTicker : UMessage
     const string  room_name;
     const string  content;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -835,7 +831,7 @@ final class URoomSearch : UMessage
     const uint    token;
     const string  search_term;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -849,7 +845,7 @@ final class UUserPrivileged : UMessage
 {
     const string username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -862,7 +858,7 @@ final class UGivePrivileges : UMessage
     const string    username;
     const Duration  duration;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -876,7 +872,7 @@ final class UNotifyPrivileges : UMessage
     const uint    token;
     const string  username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -889,7 +885,7 @@ final class UBranchLevel : UMessage
 {
     const uint level;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -901,7 +897,7 @@ final class UBranchRoot : UMessage
 {
     const string username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -913,7 +909,7 @@ final class UChildDepth : UMessage
 {
     const uint depth;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -926,7 +922,7 @@ final class UAddRoomMember : UMessage
     const string  room_name;
     const string  username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -940,7 +936,7 @@ final class URemoveRoomMember : UMessage
     const string  room_name;
     const string  username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -953,7 +949,7 @@ final class UCancelRoomMembership : UMessage
 {
     const string room_name;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -965,7 +961,7 @@ final class UCancelRoomOwnership : UMessage
 {
     const string room_name;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -977,7 +973,7 @@ final class UEnableRoomInvitations : UMessage
 {
     const bool enable;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -989,7 +985,7 @@ final class UChangePassword : UMessage
 {
     const string password;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.redacted);
 
@@ -1002,7 +998,7 @@ final class UAddRoomOperator : UMessage
     const string  room_name;
     const string  username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -1016,7 +1012,7 @@ final class URemoveRoomOperator : UMessage
     const string  room_name;
     const string  username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -1029,7 +1025,7 @@ final class UCancelRoomOperatorship : UMessage
 {
     const string room_name;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -1042,7 +1038,7 @@ final class UMessageUsers : UMessage
     const(string)[]  usernames;
     const string     message;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.redacted);
 
@@ -1053,7 +1049,7 @@ final class UMessageUsers : UMessage
 
 final class UJoinGlobalRoom : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -1061,7 +1057,7 @@ final class UJoinGlobalRoom : UMessage
 
 final class ULeaveGlobalRoom : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
     }
@@ -1071,7 +1067,7 @@ final class URelatedSearch : UMessage
 {
     const string search_term;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -1084,7 +1080,7 @@ final class UCantConnectToPeer : UMessage
     const uint    token;
     const string  username;
 
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username);
 
@@ -1095,7 +1091,7 @@ final class UCantConnectToPeer : UMessage
 
 final class UUnknownMessage : UMessage
 {
-    this(in ubyte[] in_buf, in string in_username) scope
+    this(in immutable(ubyte)[] in_buf, in string in_username) scope
     {
         super(in_buf, in_username, Log.disabled);
 
@@ -1113,8 +1109,8 @@ final class UUnknownMessage : UMessage
 
 abstract class SMessage
 {
-    const uint                  code;
-    private Appender!(ubyte[])  out_buf;
+    const uint code;
+    private Appender!(immutable(ubyte)[]) out_buf;
 
     this(in uint code) scope
     {

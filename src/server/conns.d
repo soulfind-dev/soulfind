@@ -173,16 +173,16 @@ final class UserConnections
 
 final class UserConnection
 {
-    const MonoTime          created_monotime;
-    const InternetAddress   address;
+    const MonoTime              created_monotime;
+    const InternetAddress       address;
 
-    private Socket          sock;
-    private Selector        selector;
-    private MessageHandler  msg_handler;
+    private Socket              sock;
+    private Selector            selector;
+    private MessageHandler      msg_handler;
 
-    private const(ubyte)[]  in_buf;
-    private long            in_msg_size = -1;
-    private ubyte[]         out_buf;
+    private long                in_msg_size = -1;
+    private immutable(ubyte)[]  in_buf;
+    private immutable(ubyte)[]  out_buf;
 
 
     this(Socket sock, Selector selector, MessageHandler msg_handler)
@@ -225,7 +225,6 @@ final class UserConnection
         const code = msg.code;
         const msg_buf = msg.bytes;
         const msg_len = msg_buf.length;
-        const offset = out_buf.length;
         const logged_username = log != Log.redacted ?
             target_username :
             "[ redacted ]";
@@ -247,10 +246,8 @@ final class UserConnection
             return;
         }
 
-        out_buf.length += (uint.sizeof + msg_len);
-        out_buf[offset .. offset + uint.sizeof] = (cast(uint) msg_len)
-            .nativeToLittleEndian;
-        out_buf[offset + uint.sizeof .. $] = msg_buf;
+        out_buf ~= (cast(uint) msg_len).nativeToLittleEndian;
+        out_buf ~= msg_buf;
 
         selector.register(sock.handle, SelectEvent.write);
     }
