@@ -44,8 +44,7 @@ final class Setup
         return db.backup(filename);
     }
 
-    @trusted
-    private static string input()
+    private static string input() @trusted
     {
         stdout.flush();
         return readln();

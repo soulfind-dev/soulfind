@@ -136,20 +136,17 @@ version (epoll) final class EpollSelector : Selector
         return event;
     }
 
-    @trusted
-    private int create_epoll()
+    private int create_epoll() @trusted
     {
         return epoll_create1(EPOLL_CLOEXEC);
     }
 
-    @trusted
-    private void control(int op, socket_t fd, epoll_event event)
+    private void control(int op, socket_t fd, epoll_event event) @trusted
     {
         epoll_ctl(epoll_fd, op, fd, &event);
     }
 
-    @trusted
-    private int wait()
+    private int wait() @trusted
     {
         return epoll_wait(
             epoll_fd, epoll_events.ptr, cast(int) epoll_events.length,
@@ -250,22 +247,19 @@ version (kqueue) final class KqueueSelector : Selector
         return ready_fds[0 .. num_fds];
     }
 
-    @trusted
-    private int create_kqueue()
+    private int create_kqueue() @trusted
     {
         return kqueue();
     }
 
-    @trusted
-    private void control(kevent_t[] changes)
+    private void control(kevent_t[] changes) @trusted
     {
         kevent(
             kqueue_fd, changes.ptr, cast(int) changes.length, null, 0, null
         );
     }
 
-    @trusted
-    private int wait()
+    private int wait() @trusted
     {
         timespec spec;
         timeout.split!("seconds", "nsecs")(spec.tv_sec, spec.tv_nsec);
@@ -374,8 +368,7 @@ final class PollSelector : Selector
         return pfd;
     }
 
-    @trusted
-    private int wait()
+    private int wait() @trusted
     {
         return poll(
             pollfds.ptr, cast(uint) pollfds.length,

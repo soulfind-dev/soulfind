@@ -43,8 +43,7 @@ final class UserConnections
 
     bool listen(ushort port)
     {
-        @trusted
-        static size_t process_id () {
+        static size_t process_id() @trusted {
             version (Windows)
                 import core.sys.windows.winbase : getpid = GetCurrentProcessId;
             else version (Posix)
@@ -416,8 +415,7 @@ final class UserConnection
     }
 }
 
-@trusted
-void increase_fd_limit()
+void increase_fd_limit() @trusted
 {
     // Increase file descriptor limit for concurrent connections
     version (Posix) {

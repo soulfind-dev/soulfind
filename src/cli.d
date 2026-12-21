@@ -150,8 +150,7 @@ void print_version()
     );
 }
 
-@trusted
-void setup_console()
+void setup_console() @trusted
 {
     version (Windows) {
         import core.sys.windows.winbase: GetStdHandle, STD_OUTPUT_HANDLE;

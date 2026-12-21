@@ -9,8 +9,7 @@ module soulfind.signal;
 // Shared variable due to Ctrl+C creating a new thread on Windows
 shared bool running = true;
 
-@trusted
-void setup_signal_handler()
+void setup_signal_handler() @trusted
 {
     version (Posix) {
         import core.sys.posix.signal : sigaction, sigaction_t, SIGHUP, SIGINT,
