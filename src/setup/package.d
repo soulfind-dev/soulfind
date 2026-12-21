@@ -14,7 +14,7 @@ import soulfind.setup.setup : Setup;
 import soulfind.signal : setup_signal_handler;
 import std.stdio : writeln;
 
-int main(string[] args)
+int run(string[] args)
 {
     string  db_filename = default_db_filename;
     string  db_backup_filename;

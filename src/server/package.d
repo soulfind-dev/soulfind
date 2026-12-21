@@ -16,7 +16,7 @@ import soulfind.signal : setup_signal_handler;
 import std.conv : to;
 import std.stdio : writeln;
 
-int main(string[] args)
+int run(string[] args)
 {
     string  db_filename = default_db_filename;
     ushort  port;
