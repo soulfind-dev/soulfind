@@ -28,8 +28,7 @@ extern (C) {
     enum
     {
         SQLITE_OK                       = 0,
-        SQLITE_ROW                      = 100,
-        SQLITE_DONE                     = 101
+        SQLITE_ROW                      = 100
     }
 
     enum
@@ -1369,8 +1368,7 @@ final class Database
     // SQLite
 
     private void raise_sql_error(string query = null,
-                                 scope string[] parameters = null,
-                                 int res = 0)
+                                 scope string[] parameters = null)
     {
         const error_code = extended_error_code;
         const error_string = error_string(error_code);
@@ -1378,7 +1376,10 @@ final class Database
         if (query !is null) {
             writeln("DB: Query [", query, "]");
             writeln("DB: Parameters [", parameters.join(", "), "]");
-            writeln("DB: Result code ", res, ".\n\n", error_msg, "\n");
+            writeln(
+                "DB: Error code ", error_code, " (", error_string,
+                ")\n\n", error_msg, "\n"
+            );
         }
 
         throw new DatabaseException(
@@ -1388,23 +1389,30 @@ final class Database
 
     private sqlite3_stmt* statement(string query, scope string[] parameters)
     {
-        sqlite3_stmt* stmt;
-        auto res = prepare(query, stmt);
-        if (res != SQLITE_OK) {
-            raise_sql_error(query, parameters, res);
+        @trusted
+        sqlite3_stmt* prepare(string query, scope string[] parameters)
+        {
+            sqlite3_stmt* stmt;
+            const res = sqlite3_prepare_v2(
+                db, query.toStringz, cast(int) query.length, &stmt, null
+            );
+            if (res != SQLITE_OK)
+                raise_sql_error(query, parameters);
+
             return stmt;
         }
+        auto stmt = prepare(query, parameters);
+
         foreach (i, ref parameter; parameters) {
             const index = cast(int) i + 1;
-            if (parameter !is null)
-                res = bind_text(stmt, index, parameter);
-            else
-                res = bind_null(stmt, index);
+            const res = parameter !is null ?
+                bind_text(stmt, index, parameter) :
+                bind_null(stmt, index);
 
             if (res != SQLITE_OK) {
                 finalize(stmt);
-                raise_sql_error(query, parameters, res);
-                return stmt;
+                raise_sql_error(query, parameters);
+                break;
             }
         }
         return stmt;
@@ -1412,15 +1420,14 @@ final class Database
 
     private string[] query(string query, scope string[] parameters = null)
     {
-        int res;
         Appender!(string[]) ret;
         auto stmt = statement(query, parameters);
 
-        while ((res = step(stmt)) == SQLITE_ROW) ret ~= column_text(stmt, 0);
-        finalize(stmt);
+        while (step(stmt) == SQLITE_ROW)
+            ret ~= column_text(stmt, 0);
 
-        if (res != SQLITE_DONE)
-            raise_sql_error(query, parameters, res);
+        if (finalize(stmt) != SQLITE_OK)
+            raise_sql_error(query, parameters);
 
         return ret[];
     }
@@ -1428,21 +1435,18 @@ final class Database
     private string[][] query_columns(string query,
                                      scope string[] parameters = null)
     {
-        int res;
         Appender!(string[][]) ret;
         auto stmt = statement(query, parameters);
         const num_columns = column_count(stmt);
 
-        while ((res = step(stmt)) == SQLITE_ROW) {
+        while (step(stmt) == SQLITE_ROW) {
             auto record = new string[num_columns];
             foreach (i; 0 .. num_columns) record[i] = column_text(stmt, i);
             ret ~= record;
         }
 
-        finalize(stmt);
-
-        if (res != SQLITE_DONE)
-            raise_sql_error(query, parameters, res);
+        if (finalize(stmt) != SQLITE_OK)
+            raise_sql_error(query, parameters);
 
         return ret[];
     }
@@ -1523,14 +1527,6 @@ final class Database
     }
 
     @trusted
-    private int prepare(string query, out sqlite3_stmt* statement)
-    {
-        return sqlite3_prepare_v2(
-            db, query.toStringz, cast(int) query.length, &statement, null
-        );
-    }
-
-    @trusted
     private static int bind_null(sqlite3_stmt* statement, int index)
     {
         return sqlite3_bind_null(statement, index);
@@ -1564,9 +1560,8 @@ final class Database
     }
 
     @trusted
-    private void finalize(sqlite3_stmt* statement)
+    private static int finalize(sqlite3_stmt* statement)
     {
-        if (sqlite3_finalize(statement) != SQLITE_OK)
-            raise_sql_error();
+        return sqlite3_finalize(statement);
     }
 }
