@@ -6,7 +6,7 @@
 module soulfind.server.pm;
 @safe:
 
-import std.datetime.systime : SysTime;
+import std.datetime : SysTime;
 
 struct PM
 {
