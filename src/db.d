@@ -1367,50 +1367,97 @@ final class Database
 
     // SQLite
 
+    string cstr(inout(char)* s) @trusted
+    {
+        return s.fromStringz.idup;
+    }
+
+    string sqlite_version()
+    {
+        return cstr(sqlite3_libversion);
+    }
+
     private void raise_sql_error(string query = null,
                                  scope string[] parameters = null)
     {
-        const error_code = extended_error_code;
-        const error_string = error_string(error_code);
+        const error_code = sqlite3_extended_errcode(db);
+        const error_description = cstr(sqlite3_errstr(error_code));
 
         if (query !is null) {
             writeln("DB: Query [", query, "]");
             writeln("DB: Parameters [", parameters.join(", "), "]");
             writeln(
-                "DB: Error code ", error_code, " (", error_string,
-                ")\n\n", error_msg, "\n"
+                "DB: Error code ", error_code, " (", error_description,
+                ")\n\n", cstr(sqlite3_errmsg(db)), "\n"
             );
         }
 
         throw new DatabaseException(
-            text("SQLite error ", error_code, " (", error_string, ")")
+            text("SQLite error ", error_code, " (", error_description, ")")
         );
+    }
+
+    private void initialize()
+    {
+        if (sqlite3_initialize() != SQLITE_OK)
+            raise_sql_error();
+    }
+
+    private void shutdown() scope
+    {
+        if (sqlite3_shutdown() != SQLITE_OK)
+            raise_sql_error();
+    }
+
+    private void open(string filename)
+    {
+        if (sqlite3_open(filename.toStringz, &db) != SQLITE_OK)
+            raise_sql_error();
+    }
+
+    private void close() scope
+    {
+        if (sqlite3_close(db) != SQLITE_OK)
+            raise_sql_error();
+    }
+
+    private void config(int option)
+    {
+        if (sqlite3_config(option) != SQLITE_OK)
+            raise_sql_error();
+    }
+
+    private void db_config(int option, int value)
+    {
+        if (sqlite3_db_config(db, option, value, null) != SQLITE_OK)
+            // Ignore response, since SQLite versions shipped with older
+            // Windows and macOS versions may lack newer options. Other
+            // operations will proceed as usual.
+            return;
     }
 
     private sqlite3_stmt* statement(string query, scope string[] parameters)
     {
-        @trusted
-        sqlite3_stmt* prepare(string query, scope string[] parameters)
-        {
-            sqlite3_stmt* stmt;
-            const res = sqlite3_prepare_v2(
-                db, query.toStringz, cast(int) query.length, &stmt, null
-            );
-            if (res != SQLITE_OK)
-                raise_sql_error(query, parameters);
+        sqlite3_stmt* stmt;
+        const stmt_ptr() @trusted { return &stmt; }
 
+        if (sqlite3_prepare_v2(db, query.toStringz, cast(int) query.length,
+                               stmt_ptr, null) != SQLITE_OK) {
+            raise_sql_error(query, parameters);
             return stmt;
         }
-        auto stmt = prepare(query, parameters);
 
         foreach (i, ref parameter; parameters) {
             const index = cast(int) i + 1;
             const res = parameter !is null ?
-                bind_text(stmt, index, parameter) :
-                bind_null(stmt, index);
+                sqlite3_bind_text(
+                    stmt, index, parameter.toStringz,
+                    cast(int) parameter.length, null
+                ) :
+                sqlite3_bind_null(stmt, index);
 
             if (res != SQLITE_OK) {
-                finalize(stmt);
+                cast(void) sqlite3_finalize(stmt);
                 raise_sql_error(query, parameters);
                 break;
             }
@@ -1423,10 +1470,10 @@ final class Database
         Appender!(string[]) ret;
         auto stmt = statement(query, parameters);
 
-        while (step(stmt) == SQLITE_ROW)
-            ret ~= column_text(stmt, 0);
+        while (sqlite3_step(stmt) == SQLITE_ROW)
+            ret ~= cstr(sqlite3_column_text(stmt, 0));
 
-        if (finalize(stmt) != SQLITE_OK)
+        if (sqlite3_finalize(stmt) != SQLITE_OK)
             raise_sql_error(query, parameters);
 
         return ret[];
@@ -1437,131 +1484,23 @@ final class Database
     {
         Appender!(string[][]) ret;
         auto stmt = statement(query, parameters);
-        const num_columns = column_count(stmt);
+        const num_columns = sqlite3_column_count(stmt);
 
-        while (step(stmt) == SQLITE_ROW) {
+        while (sqlite3_step(stmt) == SQLITE_ROW) {
             auto record = new string[num_columns];
-            foreach (i; 0 .. num_columns) record[i] = column_text(stmt, i);
+            foreach (i; 0 .. num_columns)
+                record[i] = cstr(sqlite3_column_text(stmt, i));
             ret ~= record;
         }
 
-        if (finalize(stmt) != SQLITE_OK)
+        if (sqlite3_finalize(stmt) != SQLITE_OK)
             raise_sql_error(query, parameters);
 
         return ret[];
     }
 
-    @trusted
-    string sqlite_version()
-    {
-        return sqlite3_libversion.fromStringz;
-    }
-
-    @trusted
-    private void initialize()
-    {
-        if (sqlite3_initialize() != SQLITE_OK)
-            raise_sql_error();
-    }
-
-    @trusted
-    private void shutdown() scope
-    {
-        if (sqlite3_shutdown() != SQLITE_OK)
-            raise_sql_error();
-    }
-
-    @trusted
-    private void config(int option)
-    {
-        if (sqlite3_config(option) != SQLITE_OK)
-            raise_sql_error();
-    }
-
-    @trusted
-    private void db_config(int option, int value)
-    {
-        if (sqlite3_db_config(db, option, value, null) != SQLITE_OK)
-            // Ignore response, since SQLite versions shipped with older
-            // Windows and macOS versions may lack newer options. Other
-            // operations will proceed as usual.
-            return;
-    }
-
-    @trusted
     private int changes()
     {
         return sqlite3_changes(db);
-    }
-
-    @trusted
-    private void open(string filename)
-    {
-        if (sqlite3_open(filename.toStringz, &db) != SQLITE_OK)
-            raise_sql_error();
-    }
-
-    @trusted
-    private void close() scope
-    {
-        if (sqlite3_close(db) != SQLITE_OK)
-            raise_sql_error();
-    }
-
-    @trusted
-    private int extended_error_code()
-    {
-        return sqlite3_extended_errcode(db);
-    }
-
-    @trusted
-    private string error_msg()
-    {
-        return sqlite3_errmsg(db).fromStringz.idup;
-    }
-
-    @trusted
-    private string error_string(int error_code)
-    {
-        return sqlite3_errstr(error_code).fromStringz.idup;
-    }
-
-    @trusted
-    private static int bind_null(sqlite3_stmt* statement, int index)
-    {
-        return sqlite3_bind_null(statement, index);
-    }
-
-    @trusted
-    private static int bind_text(sqlite3_stmt* statement, int index,
-                                 string value)
-    {
-        return sqlite3_bind_text(
-            statement, index, value.toStringz, cast(int) value.length, null
-        );
-    }
-
-    @trusted
-    private static int column_count(sqlite3_stmt* statement)
-    {
-        return sqlite3_column_count(statement);
-    }
-
-    @trusted
-    private static int step(sqlite3_stmt* statement)
-    {
-        return sqlite3_step(statement);
-    }
-
-    @trusted
-    private static string column_text(sqlite3_stmt* statement, int index)
-    {
-        return sqlite3_column_text(statement, index).fromStringz.idup;
-    }
-
-    @trusted
-    private static int finalize(sqlite3_stmt* statement)
-    {
-        return sqlite3_finalize(statement);
     }
 }
