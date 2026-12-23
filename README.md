@@ -1,9 +1,14 @@
 # ❤️ Soulfind
 
-Soulseek server implementation in D
+Open source implementation of the central Soulseek server, written in D.
 
-Note that Soulfind exists for local testing, and should not be used in
-production.
+Soulfind handles centralized functionality on the Soulseek P2P network,
+including user accounts, connection handshakes, search requests, chat rooms,
+private messages and recommendations.
+
+Note that Soulfind was created for testing Soulseek clients, as an alternative
+to using the official, proprietary Soulseek server. It is unrelated to the
+official server, and should not be used in production.
 
 
 ## Download
